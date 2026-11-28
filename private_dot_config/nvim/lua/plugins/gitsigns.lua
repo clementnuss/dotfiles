@@ -10,6 +10,16 @@ return {
         desc = "Diff against review base (:ReviewBase)",
       },
       {
+        "<leader>gd",
+        function()
+          local base = require("config.util").review_base()
+          if base then
+            require("gitsigns").diffthis(base, { vertical = true, split = "aboveleft" })
+          end
+        end,
+        desc = "Diff split vs review base (base left)",
+      },
+      {
         "<leader>gr",
         function()
           require("gitsigns").reset_base(true)

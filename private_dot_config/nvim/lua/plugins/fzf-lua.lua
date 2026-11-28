@@ -1,5 +1,8 @@
 return {
   "ibhagwan/fzf-lua",
+  keys = {
+    { "<leader>gd", false }, -- taken by gitsigns: split diff vs review base
+  },
   opts = {
     winopts = {
       preview = {
