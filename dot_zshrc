@@ -3,7 +3,7 @@ export GPG_TTY=$TTY
 export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/rbw/ssh-agent-socket"
 export KIND_EXPERIMENTAL_PROVIDER=podman
 export PNPM_HOME="$HOME/.local/share/pnpm"
-# one file per source; gke.yaml is rebuilt by gke-login
+# one file per source; gke.yaml is rebuilt by gke-login (no current-context), so homelab.yaml's current-context is the default
 export KUBECONFIG="$HOME/.kube/gke.yaml:$HOME/.kube/homelab.yaml"
 
 typeset -U path
