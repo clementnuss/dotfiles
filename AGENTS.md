@@ -220,6 +220,12 @@ qemu + OVMF, same ISO version the USB carries).
   is locked, so the reset needs an already-root shell). `faillock.conf` is
   in pam's backup array: upgrades leave a `.pacnew`, the install script
   keeps `/etc` in sync with `.root/`.
+- **LUKS blocks TRIM by default** — the crypt mapping showed `DISC-MAX 0B`
+  and `fstrim --quiet-unsupported` (the stock fstrim.service) skipped `/` and
+  `/home` without a word; only the ESP was ever trimmed. Fixed 2026-11-28 with
+  the persistent LUKS2 flag (`cryptsetup refresh --allow-discards
+  --persistent`), no kernel cmdline change; `run_after_luks-discards.sh`
+  re-asserts it on every apply, so a new machine gets it on first apply.
 - **A kernel upgrade deletes the running kernel's modules** (pacman keeps
   one version): until reboot, `modprobe` can't load anything (2026-11-21:
   couldn't reload amd_pmf). `kernel-modules-hook` keeps them until the next
@@ -336,6 +342,17 @@ the list (pacman confirms). Retiring a package = drop it from the list +
 `sudo pacman -D --asdeps <pkg>` → it becomes an orphan → `pkg-drift --prune`.
 AUR `-debug` split packages are off via `~/.config/pacman/makepkg.conf`
 (`OPTIONS+=(!debug)`).
+
+## Units
+
+`.chezmoidata/units.yaml` declares which systemd units are enabled (user and
+system) and which are kept disabled, grouped like packages.yaml.
+`run_after_units.sh.tmpl` converges on **every** apply: it only touches drifted
+units (sudo only then), and starts only what it newly enables — a unit stopped
+on purpose stays stopped. A new unit file isn't done until it's on the list
+(kopia's timer sat unenabled 2026-11-12 → 11-28, no backups). Package-preset
+units (pipewire & co.) stay with their packages. Retiring a unit = drop it
+from the list and disable it by hand (or move it to `disabled:`).
 
 ## Commits
 

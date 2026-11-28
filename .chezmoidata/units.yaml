@@ -1,0 +1,40 @@
+# systemd units to keep enabled/disabled, converged by run_after_units.sh.tmpl on every apply.
+# Same group shape as packages.yaml: `profiles:` restricts a group. Package-preset units
+# (pipewire, wireplumber, xdg-user-dirs, p11-kit) stay with their packages.
+units:
+  base:
+    system:
+      enabled:
+        - NetworkManager.service
+        - bluetooth.service
+        - power-profiles-daemon.service
+        - systemd-timesyncd.service
+        - fstrim.timer
+        - nftables.service
+        - cups.socket
+        - linux-modules-cleanup.service
+        - snapper-cleanup.timer
+        - unattended-update.timer
+        - clamav-freshclam.service
+        - clamav-daemon.service
+        - clamav-clamonacc.service
+        - clamonacc-notify.service
+        - clamav-scan.timer
+      disabled:
+        - snapper-timeline.timer # TIMELINE_CREATE=no: pacman pre/post is the only snapshot source
+    user:
+      enabled:
+        - hyprmoncfgd.service
+        - kanata.service
+        - hypridle.service
+        - power-key-inhibit.service
+        - udiskie.service
+        - seadrive.service
+        - cliphist-redact.timer
+        - kopia-snapshot.timer
+
+  drata:
+    profiles: [work]
+    user:
+      enabled:
+        - drata-agent.service

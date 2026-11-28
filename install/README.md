@@ -68,6 +68,11 @@ wiped. `fw13.json` contains no secrets — credentials never enter this repo.
   `subvol=@`/`subvol=@home`, `noatime`, `compress=zstd:1`
 - `/boot/loader/entries/arch.conf`: `cryptdevice=UUID=<p2 UUID>:cryptroot`,
   `rootflags=subvol=@`
+- TRIM through LUKS is **not** set by archinstall: the first `chezmoi apply`
+  (`run_after_luks-discards.sh`) sets the persistent LUKS2 `allow-discards`
+  flag. Verify: `lsblk --discard` → the crypt row's DISC-MAX is non-zero
+  (`0B` = fstrim silently skips `/` and `/home`). Accepted cost: the
+  free-block layout is visible on the raw disk
 - `swapon --show` empty, no zram unit (one swap mechanism ever; hibernate
   later = btrfs swapfile inside LUKS)
 - User shell: `chsh -s /bin/zsh cjmnuss` if archinstall defaulted to bash

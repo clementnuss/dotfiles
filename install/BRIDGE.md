@@ -32,11 +32,10 @@ and everything restored later.
    ```sh
    chezmoi execute-template < ~/.local/share/chezmoi/run_onchange_install-packages.sh.tmpl | bash
    ```
-7. User services (files arrived via apply; enabling is the one-liner):
-   ```sh
-   systemctl --user daemon-reload && systemctl --user enable --now hypridle
-   ```
-   kanata comes later — it needs the udev rule + groups from `.root/README.md`.
+7. Services: apply already enabled every unit in `.chezmoidata/units.yaml`
+   (`run_after_units.sh.tmpl`); units whose package wasn't installed yet are
+   warned as "not found" and get enabled by the next apply.
+   kanata only works once the udev rule + groups from `.root/README.md` are in.
 8. **Kopia** — all secrets from rbw, repository files stay machine-local:
    ```sh
    kopia-connect

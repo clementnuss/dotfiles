@@ -38,11 +38,8 @@ files=(
 )
 
 changed=()
-new=()
 for f in "${files[@]}"; do
-    cmp -s "$src/$f" "/$f" && continue
-    [ -e "/$f" ] || new+=("$f")
-    changed+=("$f")
+    cmp -s "$src/$f" "/$f" || changed+=("$f")
 done
 [ ${#changed[@]} -eq 0 ] && exit 0
 
@@ -50,7 +47,6 @@ echo "root files to install: ${changed[*]}"
 sudo -v
 
 has() { printf '%s\n' "${changed[@]}" | grep -q "$1"; }
-is_new() { printf '%s\n' "${new[@]}" | grep -qx "$1"; }
 
 # a bad ruleset must never reach /etc
 has '^etc/nftables.conf$' && sudo nft -c -f "$src/etc/nftables.conf"
@@ -73,14 +69,7 @@ has '^etc/udev/rules.d/' && { sudo udevadm control --reload && sudo udevadm trig
 if has 'cros-charge-control.conf$\|battery-charge-limit.rules$'; then
     sudo modprobe -r cros_charge_control && sudo modprobe cros_charge_control
 fi
-if has '^etc/nftables.conf$'; then
-    sudo nft -f /etc/nftables.conf
-    is_new etc/nftables.conf && sudo systemctl enable nftables
-fi
-if has '^etc/systemd/system/'; then
-    sudo systemctl daemon-reload
-    for t in clamav-scan.timer unattended-update.timer; do
-        is_new "etc/systemd/system/$t" && sudo systemctl enable --now "$t"
-    done
-fi
+has '^etc/nftables.conf$' && sudo nft -f /etc/nftables.conf
+# enabling is run_after_units.sh.tmpl's job
+has '^etc/systemd/system/' && sudo systemctl daemon-reload
 echo "root files installed"

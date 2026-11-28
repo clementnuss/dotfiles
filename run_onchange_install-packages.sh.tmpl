@@ -25,9 +25,6 @@ sudo pacman -S --needed --noconfirm "${OFFICIAL_PACKAGES[@]}"
 # the list is the source of truth for install reason: a listed package must never turn up as an orphan
 sudo pacman -D --asexplicit --quiet "${OFFICIAL_PACKAGES[@]}" >/dev/null
 
-# kernel-modules-hook: prunes the kept modules of old kernels after reboot
-sudo systemctl enable linux-modules-cleanup.service
-
 if command -v yay >/dev/null; then
     yay -S --needed --noconfirm "${AUR_PACKAGES[@]}"
     sudo pacman -D --asexplicit --quiet "${AUR_PACKAGES[@]}" >/dev/null

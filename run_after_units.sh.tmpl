@@ -1,0 +1,44 @@
+#!/bin/bash
+# Converges unit enablement to .chezmoidata/units.yaml on every apply; sudo only on drift.
+# Starts only what it newly enables: a unit you stopped on purpose (seadrive quit from the tray) stays stopped.
+# Named to sort after install-root-files, which ships some of these units.
+set -euo pipefail
+{{- $groups := list }}
+{{- range $name, $g := .units }}
+{{-   if or (not (hasKey $g "profiles")) (has $.profile $g.profiles) }}
+{{-     $groups = append $groups $g }}
+{{-   end }}
+{{- end }}
+
+system_enabled=({{ range $groups }}{{ range dig "system" "enabled" list . }} {{ . }}{{ end }}{{ end }} )
+system_disabled=({{ range $groups }}{{ range dig "system" "disabled" list . }} {{ . }}{{ end }}{{ end }} )
+user_enabled=({{ range $groups }}{{ range dig "user" "enabled" list . }} {{ . }}{{ end }}{{ end }} )
+
+# prints the units of $2.. whose is-enabled state differs from $1; warns on missing units
+drift() {
+    local scope=$1 want=$2 u state
+    shift 2
+    for u in "$@"; do
+        state=$(systemctl $scope is-enabled "$u" 2>/dev/null || true)
+        case "$state" in
+            "$want" | static | alias) ;;
+            "" | not-found) echo "units: $u not found (package missing?)" >&2 ;;
+            *) echo "$u" ;;
+        esac
+    done
+}
+
+mapfile -t u_on < <(drift --user enabled "${user_enabled[@]}")
+if [ ${#u_on[@]} -gt 0 ]; then
+    systemctl --user daemon-reload
+    systemctl --user enable --now "${u_on[@]}"
+fi
+
+mapfile -t s_on < <(drift --system enabled "${system_enabled[@]}")
+mapfile -t s_off < <(drift --system disabled "${system_disabled[@]}")
+if [ ${#s_on[@]} -gt 0 ] || [ ${#s_off[@]} -gt 0 ]; then
+    echo "units to change: enable ${s_on[*]:-none}, disable ${s_off[*]:-none}"
+    sudo systemctl daemon-reload
+    [ ${#s_on[@]} -eq 0 ] || sudo systemctl enable --now "${s_on[@]}"
+    [ ${#s_off[@]} -eq 0 ] || sudo systemctl disable --now "${s_off[@]}"
+fi
