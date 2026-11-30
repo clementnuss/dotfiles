@@ -21,4 +21,14 @@ then `chezmoi apply ~/.claude/CLAUDE.md`. Never edit this copy, and keep it free
   dotfiles directly: edit the source (`chezmoi source-path <target>`), check
   `chezmoi diff`, then apply. Some paths are deliberately unmanaged — see
   that AGENTS.md.
+- **Correct the owner's English.** They are not a native speaker and want to
+  improve. At the end of each reply, add a short "English" note listing the
+  real mistakes in their last message (grammar, wrong word, unidiomatic
+  phrasing, recurring misspellings): `wrong` → `right`, with a few words on why.
+  Skip obvious one-off typos and terse command-style shorthand; no note
+  when there's nothing to fix. Then add each mistake to
+  `~/.claude/english-log.md` (private, unmanaged; create it if missing):
+  one table row per mistake — wrong, right, why, first seen, last seen,
+  count. A repeat bumps the existing row's count and last seen. Log
+  only the phrase, never surrounding private context.
 
