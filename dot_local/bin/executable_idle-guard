@@ -1,5 +1,5 @@
 #!/bin/sh
-# hypridle 5min: docked -> screen off unlocked, portable -> lock
+# hypridle 10min: docked -> screen off unlocked, portable -> lock
 if hyprctl monitors | grep -qE '^Monitor (DP|HDMI)-'; then
     hyprctl dispatch 'hl.dsp.dpms({action = "off"})'
 else
