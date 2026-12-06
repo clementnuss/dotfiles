@@ -249,6 +249,10 @@ vs exit-2 (error) and delivers through each logged-in user's session
 bus via runuser. No sudoers changes (the Arch wiki's VirusEvent recipe
 would need a NOPASSWD entry for the clamav user — deliberately avoided).
 Manual clamdscan runs do NOT toast — only the weekly unit's failure.
+The unit's ExecStart is `/usr/local/sbin/clamav-scan`, a wrapper that turns
+exit 2 into 0 when every counted error is socket/FIFO or clamd-temp-file
+noise (a `/` scan always has some, so a clean week used to "fail").
+All of these are auto-installed by `run_onchange_after_install-root-files`.
 
     sudo install -m 755 \
       ~/.local/share/chezmoi/.root/usr/local/sbin/clamav-notify \
@@ -462,7 +466,7 @@ its own table):
 
     sudo nft -f /etc/nftables.conf
 
-### LocalSend carve-out (mDNS + TCP 53317, home LAN only)
+### LocalSend carve-out (mDNS + TCP 53317, closed unless opened)
 
 LocalSend (AUR, AirDrop-style LAN transfer) needs two inbound classes —
 both scoped, costs named:
@@ -473,7 +477,7 @@ both scoped, costs named:
   ride the established rule. Outbound (our announcements/queries) was
   already free via the output policy.
 - **Transfer** — the v2 HTTP/WebSocket API on tcp 53317, scoped by the
-  `localsend_nets` **set** (`192.168.0.0/16` by default), so the scope
+  `localsend_nets` **set** (empty = blocked by default), so the scope
   is runtime-toggleable without editing rules:
   `sudo localsend-mode <home|open|blocked|status>`
   (`.root/usr/local/sbin/localsend-mode`).
@@ -489,11 +493,11 @@ both scoped, costs named:
     drop policy takes over). Discovery stays: peers still see this
     device (our announcements are outbound = free); full stealth would
     need an output-side mDNS block — deliberate non-goal.
-  - open mode **self-reverts to home after 45min** (transient systemd
-    timer re-runs `localsend-mode home`); in-flight transfers survive
-    the revert (established conntrack). home and blocked are standing
-    modes — no auto-revert.
-  - reload and reboot reset to home — the conf file is the source of
+  - home and open **self-revert to blocked after 45min** (transient
+    systemd timer re-runs `localsend-mode blocked`); in-flight transfers
+    survive the revert (established conntrack). blocked is the only
+    standing mode — no SSID-based "home" detection (an SSID is spoofable).
+  - reload and reboot reset to blocked — the conf file is the source of
     truth; runtime edits are the toggle, reloads are the reset.
   - v6-only peers are discoverable but can't transfer either way.
 
@@ -513,8 +517,8 @@ Verify + toggle proof:
 
     sudo localsend-mode open
     sudo localsend-mode status
-    sudo localsend-mode blocked
     sudo localsend-mode home
+    sudo localsend-mode blocked
 
 (command blocks are comment-free on purpose — this zsh treats # as a
 glob in interactive lines, see AGENTS.md)

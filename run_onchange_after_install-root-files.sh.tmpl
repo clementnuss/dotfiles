@@ -1,5 +1,6 @@
 #!/bin/bash
 # Installs the low-risk part of .root/ (see .root/README.md); reruns when any of them changes.
+# WireGuard configs carry rbw secrets: wg-sync installs them, not this script.
 # Manual on purpose: pam.d/hyprlock, the getty override, clamd.conf, snapper/configs/root,
 # airscan.conf (archived, installed only if WSD discovery flakes).
 {{- $files := list
@@ -10,6 +11,7 @@
   "etc/udev/rules.d/99-razer-kiyo.rules"
   "etc/udev/rules.d/99-battery-charge-limit.rules"
   "etc/modprobe.d/cros-charge-control.conf"
+  "etc/NetworkManager/conf.d/rc-manager.conf"
   "etc/security/faillock.conf"
   "etc/snap-pac.ini"
   "etc/nftables.conf"
@@ -70,6 +72,8 @@ if has 'cros-charge-control.conf$\|battery-charge-limit.rules$'; then
     sudo modprobe -r cros_charge_control && sudo modprobe cros_charge_control
 fi
 has '^etc/nftables.conf$' && sudo nft -f /etc/nftables.conf
+# openresolv refuses to touch a resolv.conf it didn't sign (NM's) until -u rewrites it
+has '^etc/NetworkManager/' && { sudo resolvconf -u && sudo systemctl reload NetworkManager; }
 # enabling is run_after_units.sh.tmpl's job
 has '^etc/systemd/system/' && sudo systemctl daemon-reload
 echo "root files installed"

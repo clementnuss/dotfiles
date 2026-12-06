@@ -1,9 +1,9 @@
 #!/bin/sh
 # localsend-mode home|open|blocked|status: rewrite the localsend_nets set in the running ruleset.
-#   home    192.168.0.0/16 (file default; any 192.168.x.x network counts)
-#   open    0.0.0.0/0, auto-reverts to home after 45min (rely on LocalSend's PIN)
-#   blocked empty set; the device stays discoverable
-# A reload or boot resets to /etc/nftables.conf.
+#   blocked empty set (file default); the device stays discoverable
+#   home    192.168.0.0/16 for 45min (any 192.168.x.x network counts)
+#   open    0.0.0.0/0 for 45min (rely on LocalSend's PIN)
+# home/open revert to blocked; a reload or boot resets to /etc/nftables.conf (blocked).
 
 [ "$(id -u)" -eq 0 ] || { echo 'must run as root: sudo localsend-mode <home|open|blocked|status>'; exit 1; }
 
@@ -26,29 +26,34 @@ set_mode() { # $1 = element spec ('{ ... }'), empty = blocked (no add)
     [ -n "$1" ] && nft add element inet filter localsend_nets "$1"
 }
 
+open_for() { # $1 = element spec; (re)schedules the revert
+    systemctl stop localsend-auto-off.timer 2>/dev/null
+    set_mode "$1"
+    systemd-run --unit=localsend-auto-off --on-active=$AUTO_OFF --collect \
+        /usr/local/sbin/localsend-mode blocked
+}
+
 case "$1" in
 status)
     RULES=$(nft list set inet filter localsend_nets 2>/dev/null)
     if printf '%s' "$RULES" | grep -q '0\.0\.0\.0/0'; then
-        echo "localsend inbound: OPEN (any network; auto-reverts home)"
+        echo "localsend inbound: OPEN (any network; reverts to blocked)"
     elif printf '%s' "$RULES" | grep -q '[0-9]/'; then
-        echo "localsend inbound: home LAN ($HOME_NET)"
+        echo "localsend inbound: home LAN ($HOME_NET; reverts to blocked)"
     else
         echo "localsend inbound: BLOCKED (transfers closed; device still discoverable)"
     fi
     ;;
 open)
-    systemctl stop localsend-auto-off.timer 2>/dev/null   # re-open reschedules
-    set_mode '{ 0.0.0.0/0 }'
-    systemd-run --unit=localsend-auto-off --on-active=$AUTO_OFF --collect \
-        /usr/local/sbin/localsend-mode home
-    notify "LocalSend: open on this network — auto-closes in 45 min"
+    open_for '{ 0.0.0.0/0 }'
+    notify "LocalSend: open on this network — closes in 45 min"
     ;;
 home)
-    set_mode "{ $HOME_NET }"
-    notify "LocalSend: inbound back to home LAN (192.168/16)"
+    open_for "{ $HOME_NET }"
+    notify "LocalSend: open to 192.168/16 — closes in 45 min"
     ;;
 blocked)
+    systemctl stop localsend-auto-off.timer 2>/dev/null
     set_mode ""
     notify "LocalSend: inbound blocked"
     ;;

@@ -1,0 +1,55 @@
+#!/bin/bash
+# wg-sync [name...]: render the .root/etc/wireguard templates into /etc/wireguard (root, 600),
+# filling @rbw:item[:field]@ from rbw (no field = the item's password). Never restarts a tunnel.
+set -euo pipefail
+
+command -v rbw >/dev/null 2>&1 || { echo "wg-sync: rbw missing — sudo pacman -S rbw"; exit 1; }
+rbw unlocked 2>/dev/null || { echo "wg-sync: rbw locked — run: rbw unlock"; exit 1; }
+
+src=$(chezmoi source-path)/.root/etc/wireguard
+if [ $# -eq 0 ]; then
+    names=()
+    for f in "$src"/*.conf; do names+=("$(basename "$f" .conf)"); done
+else
+    names=("$@")
+fi
+
+tmp=$(mktemp -d) # 0700: rendered files hold the keys
+trap 'rm -rf "$tmp"' EXIT
+
+render() { # $1 = template → stdout
+    local line tok ref item field val
+    while IFS= read -r line || [ -n "$line" ]; do
+        # comments pass through untouched: they may document the placeholder syntax
+        while [[ $line != \#* && $line =~ @rbw:([^@]+)@ ]]; do
+            tok=${BASH_REMATCH[0]} ref=${BASH_REMATCH[1]}
+            item=${ref%%:*} field=${ref#*:}
+            [ "$field" = "$ref" ] && field=
+            if [ -n "$field" ]; then val=$(rbw get "$item" -f "$field"); else val=$(rbw get "$item"); fi
+            [ -n "$val" ] || { echo "wg-sync: empty rbw value for $ref" >&2; return 1; }
+            line=${line//"$tok"/"$val"}
+        done
+        printf '%s\n' "$line"
+    done <"$1"
+}
+
+for n in "${names[@]}"; do
+    [ -f "$src/$n.conf" ] || { echo "wg-sync: no template $src/$n.conf"; exit 1; }
+    render "$src/$n.conf" >"$tmp/$n.conf"
+done
+
+sudo -v
+for n in "${names[@]}"; do
+    if sudo cmp -s "$tmp/$n.conf" "/etc/wireguard/$n.conf"; then
+        echo "$n: up to date"
+        continue
+    fi
+    sudo install -D -o root -g root -m 600 "$tmp/$n.conf" "/etc/wireguard/$n.conf"
+    echo "$n: installed"
+    ip link show "$n" >/dev/null 2>&1 &&
+        echo "  $n is up — apply with: sudo wg-quick down $n && sudo wg-quick up $n"
+done
+
+for f in $(sudo find /etc/wireguard -maxdepth 1 -name '*.conf' -printf '%f\n'); do
+    [ -f "$src/$f" ] || echo "unmanaged: /etc/wireguard/$f"
+done
