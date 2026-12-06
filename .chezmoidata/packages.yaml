@@ -36,6 +36,7 @@ packages:
       - snapper
       - sof-firmware
       - udisks2
+      - openresolv
       - wireguard-tools
 
   audio:
@@ -75,7 +76,7 @@ packages:
       - xdg-terminal-exec
     aur:
       - ddcutil-service
-      - hyprmoncfg
+      - hyprmoncfg-bin
       - kanata-bin
       - omni-launcher
       - omni-shell
@@ -163,6 +164,7 @@ packages:
   cloud:
     official:
       - azure-cli
+      - aws-cli-v2
       - fluxcd
       - gke-gcloud-auth-plugin
       - google-cloud-cli
@@ -191,6 +193,7 @@ packages:
       - signal-desktop
       - strawberry
     aur:
+      - artcraft-pdfcraft-bin
       - kopia-bin
       - localsend-bin
       - masterpdfeditor

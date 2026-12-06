@@ -1,4 +1,4 @@
 #!/bin/sh
 # mimeapps.list stays unmanaged: apps register their own URL handlers in it
 set -eu
-xdg-mime default net.code-industry.masterpdfeditor5.desktop application/pdf
+xdg-mime default ai.storyteller.pdfcraft.desktop application/pdf
