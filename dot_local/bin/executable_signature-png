@@ -1,0 +1,29 @@
+#!/bin/bash
+# signature-png IN [OUT] [COLOR]: photo/scan of a signature on white paper → tight, transparent PNG.
+# The output is private: keep it out of this (public) repo.
+
+set -euo pipefail
+in="${1:?usage: signature-png IN [OUT] [COLOR (default #1a1a1a; e.g. #3550b5 for blue ink)]}"
+out="${2:-$HOME/Documents/signature/signature.png}"
+color="${3:-#1a1a1a}"
+mkdir -p "$(dirname "$out")"
+mask=$(mktemp --suffix=.miff)
+trap 'rm -f "$mask"' EXIT
+
+# Ink mask (white = ink). Dividing by a heavy blur flattens photo shadows/uneven light;
+# -level pushes paper to 0 and ink to full, keeping anti-aliased edges.
+magick "$in" -auto-orient -alpha off -colorspace Gray \
+    \( +clone -blur 0x25 \) -compose Divide_Src -composite +compose \
+    -statistic Median 3x3 -level 60%,92% -negate "$mask"
+
+# Crop box from a blurred copy: dust specks fade below the threshold, strokes don't.
+box=$(magick "$mask" -blur 0x6 -threshold 25% -format '%@' info:)
+[[ $box == 0x0* ]] && { echo "no ink found in $in" >&2; exit 1; }
+
+magick "$mask" -crop "$box" +repage -bordercolor black -border 16 \
+    -resize '1500x>' \
+    -background "$color" -alpha shape \
+    -units PixelsPerInch -density 300 \
+    "$out"
+chmod 600 "$out"
+echo "$out ($(magick identify -format '%wx%h' "$out"))"
