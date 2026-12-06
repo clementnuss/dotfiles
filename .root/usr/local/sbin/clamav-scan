@@ -1,0 +1,23 @@
+#!/bin/bash
+# Weekly full scan. clamdscan exits 2 on any error, and a / scan always hits sockets/FIFOs
+# ("Not supported file type") and clamd's own racing /tmp temp files: when those are the
+# only errors, exit 0 so a clean week isn't a failed unit (and no "scan failed" toast).
+set -uo pipefail
+
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+
+/usr/bin/clamdscan --multiscan --fdpass / 2>&1 | tee "$log"
+rc=${PIPESTATUS[0]}
+[ "$rc" -eq 2 ] || exit "$rc"
+
+total=$(sed -n 's/^Total errors: \([0-9]*\)$/\1/p' "$log")
+benign=$(grep -cE ': Not supported file type$|^/tmp/clamav-[0-9a-f]{32}\.tmp: Failed to open file$' "$log")
+infected=$(sed -n 's/^Infected files: \([0-9]*\)$/\1/p' "$log")
+
+# no summary (clamd unreachable, …) or any other error → keep exit 2
+if [ -n "$total" ] && [ "$total" -eq "$benign" ] && [ "${infected:-1}" -eq 0 ]; then
+    echo "clamav-scan: all $total errors are benign (sockets/FIFOs, clamd temp files) - exit 0"
+    exit 0
+fi
+exit 2

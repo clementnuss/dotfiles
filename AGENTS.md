@@ -196,7 +196,13 @@ qemu + OVMF, same ISO version the USB carries).
   (`OnFailure=clamav-notify.service` → `/usr/local/sbin/clamav-notify`
   → runuser → session bus, no sudoers entry, unlike the wiki's
   VirusEvent recipe). Manual clamdscan runs do NOT toast — only the
-  weekly unit's failure.
+  weekly unit's failure. **Exit 2 was every clean week** (2026-12-06):
+  clamdscan counts sockets/FIFOs ("Not supported file type") and clamd's
+  racing `/tmp/clamav-*.tmp` as errors, and a `/` scan always meets some —
+  so every week ended "failed" with a "scan failed" toast. The unit now runs
+  `/usr/local/sbin/clamav-scan`, which maps exit 2 → 0 only when the
+  benign lines account for **all** of "Total errors" (any other error, or
+  no summary at all, stays 2).
 - **Router DNS serves flat names, never `.lan` FQDNs** —
   `Brother-L8690CDW-ClemJul` resolves (→ 192.168.63.30), `….lan` doesn't;
   avahi/mDNS is deliberately off. If the flat name ever flakes after a

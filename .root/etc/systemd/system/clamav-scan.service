@@ -1,11 +1,11 @@
 [Unit]
-# exit 1 = detections (unit "fails" by design), exit 2 = error; excludes live in clamd.conf
+# exit 1 = detections (unit "fails" by design), exit 2 = real error (wrapper drops socket noise); excludes live in clamd.conf
 Description=clamav weekly scan (Drata evidence; AC-only)
 ConditionACPower=true
 OnFailure=clamav-notify.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/clamdscan --multiscan --fdpass /
+ExecStart=/usr/local/sbin/clamav-scan
 Nice=19
 IOSchedulingClass=idle
