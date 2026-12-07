@@ -22,11 +22,6 @@ keybind = super+control+shift+alt+arrow_up=resize_split:up,100
 keybind = super+control+shift+alt+arrow_left=resize_split:left,100
 keybind = super+control+shift+alt+arrow_right=resize_split:right,100
 
-# Quick terminal
-keybind = global:super+backquote=toggle_quick_terminal
-quick-terminal-position = bottom
-quick-terminal-size = 35%
-
 mouse-scroll-multiplier = 0.95
 
 # Theme
