@@ -23,7 +23,7 @@ return {
   "nvim-neo-tree/neo-tree.nvim",
   keys = {
     {
-      "<leader>gM",
+      "<leader>gN",
       function()
         local base = util.review_base()
         if base then

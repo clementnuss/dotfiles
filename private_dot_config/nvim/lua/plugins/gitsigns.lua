@@ -10,6 +10,18 @@ return {
         desc = "Diff against review base (:ReviewBase)",
       },
       {
+        "<leader>gM",
+        function()
+          local base = require("config.util").review_base()
+          if base then
+            -- commit..commit: a bare base (worktree target) passes index blobs as revisions
+            -- when opening files ("is a blob, not a commit"); uncommitted edits stay out
+            require("gitsigns").diff(base .. "..HEAD")
+          end
+        end,
+        desc = "PR diff panel vs review base (:ReviewBase)",
+      },
+      {
         "<leader>gd",
         function()
           local base = require("config.util").review_base()
