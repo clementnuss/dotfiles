@@ -436,6 +436,31 @@ clamav-scan.timer` and remove the ExcludePath block (all three clam*
 .conf files are in clamav's backup array — local edits survive package
 upgrades as pacnew; compare after major clamav bumps).
 
+## zram swap (out-of-memory buffer)
+
+The machine had no swap: on 2026-12-08 Chromium (~9 GiB) plus a 12-job
+AUR C++ build filled 30 GiB, the OOM killer took one Chromium renderer, and
+the session unit's `OOMPolicy=stop` ended the whole Hyprland session (the
+user-side half of the fix is the `wayland-wm@.service.d/oom.conf` drop-in).
+
+- `etc/systemd/zram-generator.conf`: `zram0`, half of RAM, zstd. The
+  generator (package `zram-generator`) turns it into `systemd-zram-setup@zram0`
+  plus a swap unit at boot. RAM-only: no hibernation, nothing on disk.
+- `etc/tmpfiles.d/zswap-off.conf`: Arch enables zswap by default, which
+  would compress pages before they reach zram.
+- `etc/sysctl.d/99-zram.conf`: the Arch wiki's zram values (swappiness 180,
+  page-cluster 0, watermark tuning).
+
+Installed by the apply script. Verify: `zramctl`, `swapon --show`,
+`cat /sys/module/zswap/parameters/enabled` (N).
+
+Undo:
+
+    sudo swapoff /dev/zram0
+    sudo rm /etc/systemd/zram-generator.conf /etc/tmpfiles.d/zswap-off.conf /etc/sysctl.d/99-zram.conf
+    sudo systemctl daemon-reload
+    sudo sysctl --system
+
 ## nftables firewall (laptop default-deny inbound)
 
 The fw13 regularly sits on networks with **global IPv6** — directly

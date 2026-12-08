@@ -14,6 +14,9 @@
   "etc/NetworkManager/conf.d/rc-manager.conf"
   "etc/security/faillock.conf"
   "etc/snap-pac.ini"
+  "etc/systemd/zram-generator.conf"
+  "etc/sysctl.d/99-zram.conf"
+  "etc/tmpfiles.d/zswap-off.conf"
   "etc/nftables.conf"
   "etc/pacman.d/mirrorlist"
   "etc/systemd/system/clamav-clamonacc.service.d/override.conf"
@@ -77,4 +80,10 @@ has '^etc/nftables.conf$' && sudo nft -f /etc/nftables.conf
 has '^etc/NetworkManager/' && { sudo resolvconf -u && sudo systemctl reload NetworkManager; }
 # enabling is run_after_units.sh.tmpl's job
 has '^etc/systemd/system/' && sudo systemctl daemon-reload
+has '^etc/tmpfiles.d/zswap-off.conf$' && sudo systemd-tmpfiles --create /etc/tmpfiles.d/zswap-off.conf
+has '^etc/sysctl.d/' && sudo sysctl --system >/dev/null
+# the generator only runs at daemon-reload; restart re-creates the device with the new size
+if has '^etc/systemd/zram-generator.conf$'; then
+    sudo systemctl daemon-reload && sudo systemctl restart systemd-zram-setup@zram0.service
+fi
 echo "root files installed"

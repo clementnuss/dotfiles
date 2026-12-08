@@ -82,6 +82,7 @@ qemu + OVMF, same ISO version the USB carries).
 - battery charge limit 70% (`cros_charge_control` modprobe option + udev rule;
   firmware limit stays at 100%) — **installed** ✓ (active since the 2026-11-21 reboot)
 - `/etc/nftables.conf` firewall — **installed** ✓
+- zram swap (half of RAM, zstd) + zswap off + zram sysctls — pending first apply
 
 ## Operational gotchas (learned the hard way)
 
@@ -280,6 +281,16 @@ qemu + OVMF, same ISO version the USB carries).
   run_onchange package script). Delete it once the distro cliphist has
   `-fields` — the scripts fall back to `cliphist` automatically. Note:
   `go install ...@latest` still gets v0.7.0; the sha pin is load-bearing.
+- **One OOM kill used to end the whole session** (2026-12-08): apps launched
+  from Hyprland live in `wayland-wm@hyprland-uwsm.desktop.service`, and
+  systemd's default `OOMPolicy=stop` stops the entire unit when the kernel
+  kills any process in it: one Chromium renderer → Hyprland, the bar, every
+  window gone, and autologin restarts the session. Fixed with
+  `OOMPolicy=continue` (`systemd/user/wayland-wm@.service.d/oom.conf`) and
+  zram swap (`.root/`). The trigger was Chromium (~9 GiB) plus seadrive-gui's
+  AUR rebuild, whose PKGBUILD hardcodes `make -j$(nproc)` (12 compiles,
+  ~4 GiB). A Hyprland SIGSEGV in coredumpctl right after an OOM kill is a
+  side effect of the teardown, not the cause.
 - `pkill -f` patterns match your own shell's command line — a compound
   command containing the pattern kills its own shell mid-run (happened
   twice). Kill by exact name (`pkill -x wl-paste`) or restart in a
