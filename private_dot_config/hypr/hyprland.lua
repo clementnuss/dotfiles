@@ -25,6 +25,9 @@ hl.config({
     animations = {
         enabled = false,
     },
+    render = {
+        cm_auto_hdr = 0, -- fullscreen Slack/Chromium flipped the ASUS into HDR (blackout + resync)
+    },
 })
 
 hl.bind(mainMod .. " + Return",    hl.dsp.exec_cmd(term))
