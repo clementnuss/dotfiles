@@ -1,0 +1,17 @@
+# No [Install] on purpose: start it for demos, `systemctl --user start zot`.
+[Unit]
+Description=zot registry, pull-through cache for offline Talos demos
+
+[Container]
+Image=ghcr.io/project-zot/zot-linux-amd64:v2.1.24
+ContainerName=zot
+# named volume: bypasses fuse-overlayfs
+Volume=zot-data:/var/lib/registry
+Volume=%h/.config/zot/config.json:/etc/zot/config.json:ro
+PublishPort=5000:5000
+Exec=serve /etc/zot/config.json
+
+[Service]
+# first start pulls the image
+TimeoutStartSec=300
+Restart=on-failure
