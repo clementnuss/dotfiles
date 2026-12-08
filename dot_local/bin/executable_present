@@ -52,7 +52,7 @@ run() {
         omni-shell-ipc control dnd >/dev/null && touch "$DND"
     fi
 
-    # sleep:idle = what hypridle and the caffeine tile honour
+    # sleep:idle = what hypridle honours
     local inhibit=(systemd-inhibit --what=sleep:idle --who=present --why="Presenting on $ext")
     if [ "$mode" = mirror ]; then
         "${inhibit[@]}" wl-mirror --fullscreen --title present-mirror "$SRC" &
