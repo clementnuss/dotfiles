@@ -161,6 +161,12 @@ packages:
     aur:
       - kind
 
+  # talosctl cluster create qemu (bridge + VMs, runs under sudo)
+  vms:
+    official:
+      - edk2-ovmf
+      - qemu-base
+
   cloud:
     official:
       - azure-cli
