@@ -1,0 +1,9 @@
+#!/bin/sh
+# slk writes this file itself (workspaces, per-workspace themes, :suppress),
+# so chezmoi only ensures a default [appearance] theme and keeps the rest.
+cfg=$(cat)
+if printf '%s\n' "$cfg" | grep -q '^\[appearance\]'; then
+  printf '%s\n' "$cfg"
+else
+  printf '[appearance]\ntheme = "Catppuccin Latte Light"\n\n%s\n' "$cfg"
+fi

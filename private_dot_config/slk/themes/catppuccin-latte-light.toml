@@ -1,0 +1,34 @@
+# All-light Latte: the built-in "Catppuccin Latte" keeps a dark Mocha sidebar.
+name = "Catppuccin Latte Light"
+
+[colors]
+primary      = "#8839EF"
+accent       = "#40A02B"
+warning      = "#DF8E1D"
+error        = "#D20F39"
+background   = "#EFF1F5"
+surface      = "#E6E9EF"
+surface_dark = "#DCE0E8"
+text         = "#4C4F69"
+text_muted   = "#6C6F85"
+border       = "#BCC0CC"
+
+sidebar_background = "#E6E9EF"
+sidebar_text       = "#4C4F69"
+sidebar_text_muted = "#7C7F93"
+rail_background    = "#DCE0E8"
+
+selection_background = "#CCD0DA"
+selection_foreground = "#4C4F69"
+search_highlight_bg  = "#DF8E1D"
+search_highlight_fg  = "#EFF1F5"
+
+username            = "#1E66F5"
+sidebar_selected_bg = "#CCD0DA"
+sidebar_selected_fg = "#4C4F69"
+mention_badge_bg    = "#D20F39"
+mention_badge_fg    = "#EFF1F5"
+
+self_mention_bg       = "#DF8E1D"
+self_mention_fg       = "#EFF1F5"
+mention_highlight_bar = "#DF8E1D"
