@@ -3,9 +3,7 @@
   "storage": {
     "rootDirectory": "/var/lib/registry",
     "dedupe": true,
-    "gc": true,
-    "gcDelay": "1h",
-    "gcInterval": "24h"
+    "gc": false
   },
   "http": {
     "address": "0.0.0.0",
