@@ -1,0 +1,13 @@
+#!/bin/sh
+# Clipboard text → floating nvim, Claude's answer in the bottom pane.
+# check (SUPER+G): fix your English yourself. translate (SUPER+T): any language → English.
+# The nvim side is lua/config/english.lua.
+mode=${1:-check}
+case $mode in check|translate) ;; *) echo "usage: english [check|translate]" >&2; exit 2 ;; esac
+dir=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/english.XXXXXX") || exit 1
+trap 'rm -rf "$dir"' EXIT
+wl-paste --no-newline --type text >"$dir/draft.txt" 2>/dev/null || :
+# own app id + no single-instance: a dedicated process, so the trap runs when the window closes
+GTK_IM_MODULE=simple ghostty --class=local.english --title="english-$mode" \
+    --gtk-single-instance=false \
+    -e nvim -c "lua require('config.english').start('$mode')" "$dir/draft.txt"
