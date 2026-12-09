@@ -1,0 +1,15 @@
+# Shadows the package unit (WantedBy=default.target): that one outlives a Hyprland
+# restart and keeps polling the dead instance's socket forever (2026-12-08).
+[Unit]
+Description=Hyprland monitor profile daemon (hyprmoncfgd)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/hyprmoncfgd
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target
