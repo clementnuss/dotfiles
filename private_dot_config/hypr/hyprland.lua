@@ -51,6 +51,7 @@ hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd(bin .. "screenshot window"))
 hl.bind(mainMod .. " + S",         hl.dsp.exec_cmd(bin .. "present stage")) -- focused window → projector
 hl.bind(mainMod .. " + M",         hl.dsp.exec_cmd(bin .. "present mirror"))
 hl.bind(mainMod .. " + G",         hl.dsp.exec_cmd(bin .. "english check")) -- not E: SHIFT+E is uwsm stop
+hl.bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd(bin .. "english live"))
 hl.bind(mainMod .. " + T",         hl.dsp.exec_cmd(bin .. "english translate"))
 
 hl.window_rule({

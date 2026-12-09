@@ -1,6 +1,7 @@
 -- Top: your text. Bottom: Claude's answer. :w re-runs Claude on the top pane.
--- Launched by ~/.local/bin/english [check|translate].
+-- Launched by ~/.local/bin/english [check|live|translate].
 --   check:     you fix the draft yourself; :w copies it. Only a draft's first check is logged.
+--   live:      starts empty, re-checks after each typing pause; the first :w copies and logs.
 --   translate: any language → English; each translation is copied when it arrives.
 local M = {}
 
@@ -22,6 +23,11 @@ Leave deliberate chat shorthand and code alone. If there is nothing to fix, the 
 
 ## Corrected
 The whole corrected draft: same tone, register and formatting; change only what the mistakes require.]]
+
+prompts.live = prompts.check .. [[
+
+
+The draft is being typed right now: its last sentence may be unfinished. Ignore a sentence that just stops.]]
 
 prompts.translate = [[You translate text into natural English for a native French speaker who is learning English.
 The user message holds the text, between <draft> tags: usually French, sometimes another language, possibly mixed with English.
@@ -120,6 +126,8 @@ function M.start(mode)
   local draft = vim.api.nvim_get_current_buf()
   local dir = vim.fn.expand("%:p:h")
   local proc, gen, logged = nil, 0, false
+  local log_next = mode == "check" -- live logs on :w only: a mid-sentence draft would log non-mistakes
+  local last_checked
   vim.wo.wrap, vim.wo.linebreak = true, true
 
   vim.cmd("belowright split")
@@ -132,13 +140,17 @@ function M.start(mode)
   local function run()
     local text = buf_text(draft)
     if vim.trim(text) == "" then
-      set_lines(out, "Type or paste your text above, then :w.")
+      set_lines(out, mode == "live" and "Start typing above: I check after each pause." or "Type or paste your text above, then :w.")
       return
     end
+    if mode == "live" and text == last_checked and not log_next then return end
+    last_checked = text
     if proc then pcall(proc.kill, proc, "sigterm") end
     gen = gen + 1
     local mine = gen
-    set_lines(out, mode == "translate" and "Translating…" or "Checking…")
+    if mode ~= "live" then -- live keeps the last answer until the new one streams in
+      set_lines(out, mode == "translate" and "Translating…" or "Checking…")
+    end
     -- project sources only: the user CLAUDE.md's own English-note rule would override the format
     proc = claude_stream({ "--tools", "", "--setting-sources", "project", "--system-prompt", prompts[mode] },
       "<draft>\n" .. text .. "\n</draft>", dir,
@@ -154,8 +166,8 @@ function M.start(mode)
         if mode == "translate" then
           local t = final:match("## Translation%s*(.-)%s*## Notes")
           if t then copy(t, "Translation copied to the clipboard") end
-        elseif not logged then
-          logged = true
+        elseif log_next then
+          log_next, logged = false, true
           log_mistakes(final, dir)
         end
       end)
@@ -164,10 +176,20 @@ function M.start(mode)
   vim.api.nvim_create_autocmd("BufWritePost", {
     buffer = draft,
     callback = function()
-      if mode == "check" then copy(buf_text(draft), "Draft copied to the clipboard") end
+      if mode ~= "translate" then copy(buf_text(draft), "Draft copied to the clipboard") end
+      if mode == "live" then log_next = not logged end
       run()
     end,
   })
+
+  if mode == "live" then
+    local timer = assert(vim.uv.new_timer())
+    vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI" }, {
+      buffer = draft,
+      callback = function() timer:start(1000, 0, vim.schedule_wrap(run)) end, -- restart = debounce
+    })
+    vim.cmd("startinsert")
+  end
   run()
 end
 
