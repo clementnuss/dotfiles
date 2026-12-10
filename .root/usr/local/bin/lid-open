@@ -1,0 +1,4 @@
+#!/bin/sh
+# Exit 0 unless the lid is reported closed (no lid file = open).
+# Used by /etc/pam.d/sudo (pam_exec gate before pam_fprintd) and hyprlock's hint label.
+! /usr/bin/grep -qs closed /proc/acpi/button/lid/*/state

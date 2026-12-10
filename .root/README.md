@@ -182,6 +182,33 @@ The file is in hyprlock's backup array: on package upgrades pacman keeps
 the local version and drops a `.pacnew` — compare, and re-install from
 here if the package ever changes the shape of the stack.
 
+## sudo fingerprint (lid-gated)
+
+`etc/pam.d/sudo` = the stock file plus two lines in front of `system-auth`:
+`pam_exec` runs `/usr/local/bin/lid-open` (auto-installed) and, when the
+lid is closed, skips `pam_fprintd` — docked with the lid shut, sudo asks
+for the password straight away instead of waiting for an unreachable
+finger. Lid open: touch the sensor, or let it fail (2 tries / 10 s) and
+type the password; faillock still guards the password path only.
+hyprlock doesn't use PAM for fingerprints (it talks to fprintd directly,
+see hyprlock.conf); its pam_unix stack above stays as is.
+
+Prerequisite: `fprintd` installed (packages.yaml) and a finger enrolled:
+`fprintd-enroll` (check with `fprintd-verify`).
+
+Install (keep a root shell open while testing — a broken sudo stack
+locks you out of sudo):
+
+    sudo -s
+    install -m 644 ~cjmnuss/.local/share/chezmoi/.root/etc/pam.d/sudo /etc/pam.d/sudo
+
+Verify from a second terminal: `sudo -k; sudo true` → finger prompt,
+touch → OK. Close the lid (docked), `sudo -k; sudo true` → password
+prompt only.
+
+Undo: delete the `pam_exec` and `pam_fprintd` lines from `/etc/pam.d/sudo`.
+The file is in sudo's backup array: upgrades leave a `.pacnew`.
+
 ## ClamAV (Drata compliance AV)
 
 Enabled set (all root-side): `clamav-freshclam.service` (signature DB,

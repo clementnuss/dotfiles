@@ -1,7 +1,7 @@
 #!/bin/bash
 # Installs the low-risk part of .root/ (see .root/README.md); reruns when any of them changes.
 # WireGuard configs carry rbw secrets: wg-sync installs them, not this script.
-# Manual on purpose: pam.d/hyprlock, the getty override, clamd.conf, snapper/configs/root,
+# Manual on purpose: pam.d/hyprlock, pam.d/sudo, the getty override, clamd.conf, snapper/configs/root,
 # airscan.conf (archived, installed only if WSD discovery flakes).
 {{- $files := list
   "etc/modules-load.d/i2c-dev.conf"
@@ -26,6 +26,7 @@
   "etc/systemd/system/clamonacc-notify.service"
   "etc/systemd/system/unattended-update.service"
   "etc/systemd/system/unattended-update.timer"
+  "usr/local/bin/lid-open"
   "usr/local/sbin/clamav-notify"
   "usr/local/sbin/clamav-scan"
   "usr/local/sbin/clamonacc-notify"
@@ -59,7 +60,7 @@ has '^etc/nftables.conf$' && sudo nft -c -f "$src/etc/nftables.conf"
 
 for f in "${changed[@]}"; do
     case "$f" in
-        usr/local/sbin/*) mode=755 ;;
+        usr/local/sbin/* | usr/local/bin/*) mode=755 ;;
         *) mode=644 ;;
     esac
     sudo install -D -o root -g root -m "$mode" "$src/$f" "/$f"

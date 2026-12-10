@@ -27,6 +27,7 @@ packages:
       - bluez
       - bluez-utils
       - clamav
+      - fprintd
       - kernel-modules-hook
       - networkmanager
       - nftables

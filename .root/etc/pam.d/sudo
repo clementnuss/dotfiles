@@ -1,0 +1,9 @@
+#%PAM-1.0
+# Fingerprint first, only with the lid open; closed lid skips straight to the password.
+# Fingerprint failure/timeout falls through to system-auth (password + faillock).
+auth		[success=ignore default=1]	pam_exec.so quiet /usr/local/bin/lid-open
+auth		sufficient	pam_fprintd.so max-tries=2 timeout=10
+auth		include		system-auth
+account		include		system-auth
+session		include		system-auth
+session		optional	pam_systemd.so class=none
