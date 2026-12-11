@@ -1,0 +1,12 @@
+[Unit]
+Description=Let the lock screen reach the panel before suspend
+# hypridle releases its sleep inhibitor the moment hyprlock's first frame is rendered,
+# not presented: without this pause the panel resumes showing the unlocked desktop
+Before=sleep.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/sleep 0.5
+
+[Install]
+WantedBy=sleep.target

@@ -20,6 +20,7 @@ units:
         - clamav-clamonacc.service
         - clamonacc-notify.service
         - clamav-scan.timer
+        - lock-settle.service
       disabled:
         - snapper-timeline.timer # TIMELINE_CREATE=no: pacman pre/post is the only snapshot source
     user:

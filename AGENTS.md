@@ -87,6 +87,7 @@ qemu + OVMF, same ISO version the USB carries).
 - `/etc/nftables.conf` firewall — **installed** ✓
 - zram swap (half of RAM, zstd) + zswap off + zram sysctls — pending first apply
 - `/etc/pam.d/sudo` fingerprint (lid-gated) — pending manual install
+- `lock-settle.service` (0.5s pause before suspend so hyprlock reaches the panel) — **installed** ✓
 
 ## Operational gotchas (learned the hard way)
 
@@ -345,6 +346,12 @@ qemu + OVMF, same ISO version the USB carries).
   `~/.gnupg/gpg-agent.conf` ≈ "until reboot"; still RAM-only.
 - Compose key = **Caps Lock** (Caps + ' + e → é). Works in GTK apps only
   thanks to the uwsm env above; Chromium/Qt do their own.
+- **Desktop flashed on lid open before hyprlock** (2026-12-11): hypridle
+  (`inhibit_sleep` auto → lock-notify) releases its sleep inhibitor as soon
+  as Hyprland reports the session locked, i.e. a lock frame was *rendered*,
+  not necessarily *scanned out* — the panel resumed with the pre-lock
+  buffer. Fix: `lock-settle.service` (`.root/`, `Before=sleep.target`, 0.5s)
+  plus hyprlock `fadeIn` off so that first frame is the complete lock screen.
 - `hyprmoncfg-monitors.lua` is intentionally NOT chezmoi-managed — the
   daemon rewrites it.
 - **hyprmoncfgd must live and die with the session** — the package unit is
