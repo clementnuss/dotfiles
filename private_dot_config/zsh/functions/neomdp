@@ -1,0 +1,4 @@
+# neomd, personal account; config.toml reads the rbw password as $NEOMD_PASSWORD
+local pw
+pw=$(rbw get Infomaniak-clement@n8r.ch -f imap-password) || return
+NEOMD_PASSWORD=$pw command neomd -config ~/.config/neomd/config.toml "$@"

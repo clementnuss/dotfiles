@@ -1,0 +1,43 @@
+[[accounts]]
+  name = "Work"
+  imap = "imap.gmail.com:993"
+  smtp = "smtp.gmail.com:587"
+  user = "clement@victoriametrics.com"
+  password = "$NEOMD_PASSWORD"
+  from = "Clément Nussbaumer <clement@victoriametrics.com>"
+
+[screener]
+  screened_in = "~/.config/neomd-work/lists/screened_in.txt"
+  screened_out = "~/.config/neomd-work/lists/screened_out.txt"
+  feed = "~/.config/neomd-work/lists/feed.txt"
+  papertrail = "~/.config/neomd-work/lists/papertrail.txt"
+  spam = "~/.config/neomd-work/lists/spam.txt"
+  notify = "~/.config/neomd-work/lists/notify.txt"
+
+# Gmail's system folders; see https://neomd.ssp.sh/docs/configuration/gmail/
+[folders]
+  inbox = "INBOX"
+  sent = "[Gmail]/Sent Mail"
+  trash = "[Gmail]/Trash"
+  drafts = "[Gmail]/Drafts"
+  to_screen = "ToScreen"
+  feed = "Feed"
+  papertrail = "PaperTrail"
+  screened_out = "ScreenedOut"
+  archive = "Archive Neomd"
+  waiting = "Waiting"
+  scheduled = "Scheduled Neomd"
+  someday = "Someday"
+  spam = "[Gmail]/Spam"
+  tab_order = ["inbox", "to_screen", "feed", "papertrail", "waiting", "someday", "scheduled", "sent", "archive", "screened_out", "trash"]
+
+[ui]
+  theme = "catppuccin-latte"
+  inbox_count = 1000
+  bg_sync_interval = 5
+  draft_backup_count = 0
+  mark_as_read_after_secs = 7
+
+[ai]
+  command = "claude"
+  args = ["edit {file}: {prompt}"]

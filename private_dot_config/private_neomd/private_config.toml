@@ -1,0 +1,132 @@
+store_sent_drafts_in_sending_account = false
+auto_bcc = ""
+default_from = ""
+
+[[accounts]]
+  name = "Personal"
+  imap = "mail.infomaniak.com:993"
+  smtp = "mail.infomaniak.com:587"
+  user = "clement@n8r.ch"
+  password = "$NEOMD_PASSWORD"
+  from = "Clément Nussbaumer <clement@n8r.ch>"
+  starttls = false
+  tls_cert_file = ""
+  imap_disabled = false
+  auth_type = ""
+  oauth2_client_id = ""
+  oauth2_client_secret = ""
+  oauth2_issuer_url = ""
+  oauth2_auth_url = ""
+  oauth2_token_url = ""
+  oauth2_redirect_port = 0
+  [accounts.signature_block]
+    text = ""
+    html = ""
+
+[account]
+  name = ""
+  imap = ""
+  smtp = ""
+  user = ""
+  password = ""
+  from = ""
+  starttls = false
+  tls_cert_file = ""
+  imap_disabled = false
+  auth_type = ""
+  oauth2_client_id = ""
+  oauth2_client_secret = ""
+  oauth2_issuer_url = ""
+  oauth2_auth_url = ""
+  oauth2_token_url = ""
+  oauth2_redirect_port = 0
+  [account.signature_block]
+    text = ""
+    html = ""
+
+[screener]
+  screened_in = "~/.config/neomd/lists/screened_in.txt"
+  screened_out = "~/.config/neomd/lists/screened_out.txt"
+  feed = "~/.config/neomd/lists/feed.txt"
+  papertrail = "~/.config/neomd/lists/papertrail.txt"
+  spam = "~/.config/neomd/lists/spam.txt"
+  notify = "~/.config/neomd/lists/notify.txt"
+
+[contacts]
+  file = ""
+
+[folders]
+  inbox = "INBOX"
+  sent = "Sent"
+  trash = "Trash"
+  drafts = "Drafts"
+  to_screen = "ToScreen"
+  feed = "Feed"
+  papertrail = "PaperTrail"
+  screened_out = "ScreenedOut"
+  archive = "Archive"
+  waiting = "Waiting"
+  scheduled = "Scheduled"
+  someday = "Someday"
+  spam = "Spam"
+  work = ""
+
+[ui]
+  theme = "catppuccin-latte"
+  inbox_count = 1000
+  signature = ""
+  bg_sync_interval = 5
+  bulk_progress_threshold = 0
+  draft_backup_count = 0
+  mark_as_read_after_secs = 7
+  [ui.signature_block]
+    text = ""
+    html = ""
+
+[notifications]
+  enabled = false
+  command = "notify-send"
+  icon = "mail-message-new"
+  expire_ms = 5000
+  folders = ["Inbox"]
+
+[ai]
+  command = "claude"
+  args = ["edit {file}: {prompt}"]
+
+[theme]
+  bg = ""
+  border = ""
+  subtle = ""
+  selected = ""
+  text = ""
+  muted = ""
+  primary = ""
+  unread = ""
+  number = ""
+  date = ""
+  author_read = ""
+  subject_read = ""
+  size_col = ""
+  author_unread = ""
+  subject_unread = ""
+  error = ""
+  success = ""
+
+[calendar]
+  open_command = ""
+
+[listmonk]
+  url = ""
+  api_user = ""
+  api_token = ""
+  delay_minutes = 0
+
+[ooo]
+  enabled = false
+  timezone = ""
+  from = ""
+  until = ""
+  subject = ""
+  body = ""
+  body_file = ""

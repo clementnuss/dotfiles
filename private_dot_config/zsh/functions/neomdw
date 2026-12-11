@@ -1,0 +1,4 @@
+# neomd, work Gmail account; own config dir, so its cache is ~/.cache/neomd-work
+local pw
+pw=$(rbw get clement@victoriametrics -f app-password) || return
+NEOMD_PASSWORD=$pw command neomd -config ~/.config/neomd-work/config.toml "$@"

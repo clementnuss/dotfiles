@@ -8,4 +8,6 @@ print.md
 gpg.md
 {{- if ne .profile "work" }}
 .config/systemd/user/drata-agent.service
+.config/neomd-work/
+.config/zsh/functions/neomdw
 {{- end }}
