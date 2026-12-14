@@ -1,0 +1,65 @@
+#!/usr/bin/python3 -I
+"""passphrase [-l en|fr] [-n WORDS]: diceware passphrase from a 7776-word list (~12.9 bits/word).
+
+Lists are downloaded once to $XDG_DATA_HOME/passphrase/ and checked against a pinned sha256;
+after that it runs offline. Print-only: run it in a terminal, not where output gets logged.
+"""
+import argparse
+import hashlib
+import math
+import os
+import secrets
+import sys
+import urllib.request
+from pathlib import Path
+
+LISTS = {
+    "en": (  # EFF large wordlist, 2016
+        "https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt",
+        "addd35536511597a02fa0a9ff1e5284677b8883b83e986e43f15a3db996b903e",
+    ),
+    "fr": (  # Tails/Tor list via ulif/diceware; ASCII only, so it types the same on the LUKS prompt
+        "https://raw.githubusercontent.com/ulif/diceware/8069e00d986b77823cde2394f7f5aba03aa850f4/diceware/wordlists/wordlist_fr.txt",
+        "48014d49bbe0691fc82f0b6121f5e50db74b49501403571f80bd7b6e9fbbe022",
+    ),
+}
+
+
+def wordlist(lang: str) -> list[str]:
+    url, sha = LISTS[lang]
+    data_home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    path = data_home / "passphrase" / f"{lang}.txt"
+    if path.exists():
+        raw = path.read_bytes()
+    else:
+        print(f"downloading the {lang} word list…", file=sys.stderr)
+        with urllib.request.urlopen(url, timeout=30) as r:
+            raw = r.read()
+    if hashlib.sha256(raw).hexdigest() != sha:
+        where = f"{path} (delete it to re-download)" if path.exists() else url
+        sys.exit(f"passphrase: sha256 mismatch for the {lang} list: {where}")
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+    # Lines are "DICE<ws>word"; the dice numbers allow rolling real dice instead.
+    words = [line.split()[1] for line in raw.decode().splitlines() if line.strip()]
+    if len(set(words)) != 7776:
+        sys.exit(f"passphrase: expected 7776 unique words in the {lang} list, got {len(set(words))}")
+    return words
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description="Generate a diceware passphrase.")
+    p.add_argument("-l", "--lang", choices=sorted(LISTS), default="fr", help="word list (default: fr)")
+    p.add_argument("-n", "--words", type=int, default=6, help="number of words (default: 6, ~78 bits)")
+    p.add_argument("-s", "--sep", default=" ", help="separator (default: space)")
+    a = p.parse_args()
+    if a.words < 1:
+        p.error("--words must be at least 1")
+    words = wordlist(a.lang)
+    print(a.sep.join(secrets.choice(words) for _ in range(a.words)))
+    print(f"{a.words} words, ~{a.words * math.log2(len(words)):.0f} bits", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
