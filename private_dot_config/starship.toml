@@ -20,6 +20,14 @@ truncation_symbol = "…/"
 [status]
 disabled = false
 
+# Shows a scope started with `systemd-run --user --scope --unit=NAME zsh`; tmux puts every pane in a tmux-spawn-* scope.
+[custom.cgscope]
+when = "grep -q '\\.scope$' /proc/self/cgroup && ! grep -q '/tmux-spawn-' /proc/self/cgroup"
+command = "basename \"$(cut -d: -f3 /proc/self/cgroup)\" .scope"
+format = "in [⛓ $output]($style) "
+style = "bold mauve"
+shell = ["sh"]
+
 [palettes.catppuccin_latte]
 rosewater = "#dc8a78"
 flamingo = "#dd7878"
