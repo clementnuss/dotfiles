@@ -5,7 +5,6 @@
     "uki": false,
     "removable": false
   },
-  "debug": false,
   "disk_config": {
     "config_type": "manual_partitioning",
     "device_modifications": [
@@ -16,18 +15,29 @@
           {
             "btrfs": [],
             "dev_path": null,
-            "flags": ["boot"],
+            "flags": [
+              "boot",
+              "esp"
+            ],
             "fs_type": "fat32",
-            "mount_options": ["umask=0077"],
+            "mount_options": [
+              "umask=0077"
+            ],
             "mountpoint": "/boot",
             "obj_id": "becc12a8-5874-43e1-97b3-24f581f0a37c",
             "size": {
-              "sector_size": {"unit": "B", "value": 512},
+              "sector_size": {
+                "unit": "B",
+                "value": 512
+              },
               "unit": "MiB",
               "value": 1024
             },
             "start": {
-              "sector_size": {"unit": "B", "value": 512},
+              "sector_size": {
+                "unit": "B",
+                "value": 512
+              },
               "unit": "MiB",
               "value": 1
             },
@@ -36,45 +46,95 @@
           },
           {
             "btrfs": [
-              {"mountpoint": "/", "name": "@"},
-              {"mountpoint": "/home", "name": "@home"}
+              {
+                "mountpoint": "/",
+                "name": "@"
+              },
+              {
+                "mountpoint": "/home",
+                "name": "@home"
+              }
             ],
             "dev_path": null,
             "flags": [],
             "fs_type": "btrfs",
-            "mount_options": ["noatime", "compress=zstd:1"],
+            "mount_options": [
+              "noatime",
+              "compress=zstd:1"
+            ],
             "mountpoint": null,
             "obj_id": "ca826896-c0a6-4e52-abb2-7f929c872a63",
             "size": {
-              "sector_size": {"unit": "B", "value": 512},
-              "unit": "percent",
+              "sector_size": {
+                "unit": "B",
+                "value": 512
+              },
+              "unit": "MiB",
+              "value": 0
+            },
+            "start": {
+              "sector_size": {
+                "unit": "B",
+                "value": 512
+              },
+              "unit": "MiB",
+              "value": 1025
+            },
+            "status": "create",
+            "type": "primary"
+          },
+          {
+            "btrfs": [],
+            "dev_path": null,
+            "flags": [],
+            "fs_type": "ext4",
+            "mount_options": [
+              "noatime"
+            ],
+            "mountpoint": "/scratch",
+            "obj_id": "5d1f0c3e-9b2a-4f6e-8c71-2a4e6b9d0f13",
+            "size": {
+              "sector_size": {
+                "unit": "B",
+                "value": 512
+              },
+              "unit": "GiB",
               "value": 100
             },
             "start": {
-              "sector_size": {"unit": "B", "value": 512},
+              "sector_size": {
+                "unit": "B",
+                "value": 512
+              },
               "unit": "MiB",
-              "value": 1025
+              "value": 0
             },
             "status": "create",
             "type": "primary"
           }
         ]
       }
-    ]
-  },
-  "disk_encryption": {
-    "encryption_type": "luks",
-    "partitions": ["ca826896-c0a6-4e52-abb2-7f929c872a63"]
+    ],
+    "disk_encryption": {
+      "encryption_type": "luks",
+      "partitions": [
+        "ca826896-c0a6-4e52-abb2-7f929c872a63"
+      ],
+      "lvm_volumes": []
+    }
   },
   "hostname": "fw13-cjmn",
-  "kernels": ["linux"],
+  "kernels": [
+    "linux"
+  ],
   "locale_config": {
     "kb_layout": "us",
     "sys_enc": "UTF-8",
-    "sys_lang": "en_US"
+    "sys_lang": "en_US",
+    "console_font": "ter-132b"
   },
   "network_config": {
-    "type": "network_manager"
+    "type": "nm"
   },
   "ntp": true,
   "packages": [
@@ -87,6 +147,7 @@
     "networkmanager",
     "sof-firmware",
     "sudo",
+    "terminus-font",
     "vim",
     "vulkan-radeon",
     "zsh"
@@ -97,9 +158,12 @@
   },
   "profile_config": null,
   "script": "guided",
-  "silent": true,
   "swap": {
     "enabled": false
   },
-  "timezone": "Europe/Zurich"
+  "timezone": "Europe/Zurich",
+  "custom_commands": [
+    "chsh -s /usr/bin/zsh cjmnuss",
+    "chown cjmnuss:cjmnuss /scratch"
+  ]
 }

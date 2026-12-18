@@ -4,6 +4,12 @@ set -eu
 
 stamp="${XDG_STATE_HOME:-$HOME/.local/state}/kopia-backup/last-success"
 
+# kopia-connect --readonly: a migration in progress, not a failure
+if grep -q '"readonly": *true' "${XDG_CONFIG_HOME:-$HOME/.config}/kopia/repository.config" 2>/dev/null; then
+    echo "kopia-backup: read-only connection (kopia-connect --readonly), skipping"
+    exit 0
+fi
+
 if [ "${1:-}" != --force ] && [ -n "$(find "$stamp" -mmin -1380 2>/dev/null)" ]; then
     exit 0
 fi

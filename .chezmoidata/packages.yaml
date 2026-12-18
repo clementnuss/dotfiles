@@ -90,6 +90,7 @@ packages:
       - noto-fonts
       - noto-fonts-cjk
       - noto-fonts-emoji
+      - terminus-font  # HiDPI console + LUKS prompt (FONT= in /etc/vconsole.conf)
       - ttf-jetbrains-mono-nerd
 
   printing:

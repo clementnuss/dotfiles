@@ -36,11 +36,17 @@ and everything restored later.
    (`run_after_units.sh.tmpl`); units whose package wasn't installed yet are
    warned as "not found" and get enabled by the next apply.
    kanata only works once the udev rule + groups from `.root/README.md` are in.
-8. **Kopia** — all secrets from rbw, repository files stay machine-local:
+8. **Kopia** — all secrets from rbw, repository files stay machine-local.
+   **Replacing a machine** (same hostname = same repo and snapshot sources):
+   connect read-only, so the half-restored new machine can't snapshot over
+   the old one's history while you migrate:
    ```sh
-   kopia-connect
+   kopia-connect --readonly
    ```
-   Idempotent; prints `kopia repository status` on success. A brand-new
+   `kopia-backup` then skips quietly (no hourly failure toast). When the new
+   machine is the real one: `kopia repository set-client --read-write`, then
+   `kopia-backup --force`. A brand-new machine (new hostname) just runs
+   `kopia-connect`. Idempotent; prints `kopia repository status` on success. A brand-new
    machine with no repo yet does `kopia repository create webdav …` once
    instead — a deliberate human decision (repo password choice).
 9. Data restore, as needed: `kopia snapshot list` →
