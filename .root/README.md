@@ -209,6 +209,14 @@ prompt only.
 Undo: delete the `pam_exec` and `pam_fprintd` lines from `/etc/pam.d/sudo`.
 The file is in sudo's backup array: upgrades leave a `.pacnew`.
 
+## sudo credential cache (30 min)
+
+`etc/sudoers.d/timeout` sets `timestamp_timeout=30` (default 5). Still
+per terminal (`timestamp_type=tty`). Auto-installed 0440 by the
+run_onchange script after a `visudo -cf` check: a bad file never reaches
+/etc. Relies on Arch's stock `@includedir /etc/sudoers.d`. `sudo -k`
+drops the cache early. Undo: `sudo rm /etc/sudoers.d/timeout`.
+
 ## ClamAV (Drata compliance AV)
 
 Enabled set (all root-side): `clamav-freshclam.service` (signature DB,

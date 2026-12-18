@@ -13,6 +13,7 @@
   "etc/modprobe.d/cros-charge-control.conf"
   "etc/NetworkManager/conf.d/rc-manager.conf"
   "etc/security/faillock.conf"
+  "etc/sudoers.d/timeout"
   "etc/snap-pac.ini"
   "etc/systemd/zram-generator.conf"
   "etc/sysctl.d/99-zram.conf"
@@ -58,10 +59,15 @@ has() { printf '%s\n' "${changed[@]}" | grep -q "$1"; }
 
 # a bad ruleset must never reach /etc
 has '^etc/nftables.conf$' && sudo nft -c -f "$src/etc/nftables.conf"
+# a broken sudoers file locks sudo itself
+for f in "${changed[@]}"; do
+    case "$f" in etc/sudoers.d/*) visudo -cf "$src/$f" ;; esac
+done
 
 for f in "${changed[@]}"; do
     case "$f" in
         usr/local/sbin/* | usr/local/bin/*) mode=755 ;;
+        etc/sudoers.d/*) mode=440 ;;
         *) mode=644 ;;
     esac
     sudo install -D -o root -g root -m "$mode" "$src/$f" "/$f"
