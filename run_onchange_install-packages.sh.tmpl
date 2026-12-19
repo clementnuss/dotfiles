@@ -25,12 +25,10 @@ sudo pacman -S --needed --noconfirm "${OFFICIAL_PACKAGES[@]}"
 # the list is the source of truth for install reason: a listed package must never turn up as an orphan
 sudo pacman -D --asexplicit --quiet "${OFFICIAL_PACKAGES[@]}" >/dev/null
 
-if command -v yay >/dev/null; then
-    yay -S --needed --noconfirm "${AUR_PACKAGES[@]}"
-    sudo pacman -D --asexplicit --quiet "${AUR_PACKAGES[@]}" >/dev/null
-else
-    echo "yay not found: skipping AUR packages" >&2
-fi
+# first apply on a new machine: yay comes from here (target .local/bin sorts before this script)
+"$HOME/.local/bin/yay-bootstrap"
+yay -S --needed --noconfirm "${AUR_PACKAGES[@]}"
+sudo pacman -D --asexplicit --quiet "${AUR_PACKAGES[@]}" >/dev/null
 
 # cliphist master build for `list -fields` (cliphist-redact --min-age);
 # drop this and ~/.local/bin/cliphist-next once the distro cliphist has it

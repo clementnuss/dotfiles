@@ -1,0 +1,17 @@
+#!/bin/sh
+# (re)install yay-bin from the AUR when yay is missing or broken; no-op otherwise.
+# Broken = a pacman upgrade bumped libalpm's soname under the prebuilt binary.
+# Called by run_onchange_install-packages.sh; --force rebuilds anyway.
+set -eu
+
+if [ "${1:-}" != --force ] && yay --version >/dev/null 2>&1; then
+    exit 0
+fi
+
+sudo pacman -S --needed --noconfirm base-devel git
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+git clone --depth 1 https://aur.archlinux.org/yay-bin.git "$dir"
+cd "$dir"
+makepkg -si --noconfirm
+yay --version
