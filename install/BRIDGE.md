@@ -40,10 +40,15 @@ and everything restored later.
    `kopia-connect`. Idempotent; prints `kopia repository status` on success. A brand-new
    machine with no repo yet does `kopia repository create webdav …` once
    instead — a deliberate human decision (repo password choice).
-7. Data restore, as needed: `kopia snapshot list` →
-   `kopia restore <snapshot-id>/<path> ~/<path>` — `~/.ssh` first (git push
-   access), then browser profile, `~/git` clones, `~/Pictures`. The kopia
-   restore of `~/.config` also makes step 3's manual rbw config permanent.
+7. Data restore. Kopia holds exactly `kopia-backup`'s allowlist: `~/git`,
+   `~/Documents`, `~/.config` (browser profile included; `rbw/` excluded,
+   step 3 stays manual), `~/.kube`, `~/.atuin`, zoxide, opencode.
+   `kopia snapshot list` → `kopia restore <snapshot-id> ~/<path>`.
+   **Not in kopia, by design**: `~/.ssh`, `~/.gnupg` (keys stay off the
+   backup server), and `~/Pictures`. Copy those straight from the old
+   machine while it still exists (LocalSend, or a USB stick), or make new
+   SSH keys and add them on GitHub. A machine whose predecessor is gone
+   gets new keys.
 8. `reboot` → login on tty1 → `~/.zprofile` execs
     `uwsm start hyprland-uwsm.desktop` → the boot chain from AGENTS.md.
 9. Smoke checklist (the AGENTS.md gotchas as a test list): bar + toasts
@@ -52,6 +57,6 @@ and everything restored later.
     notifications, fuzzel pickers at full width, xdg-open'd files steal
     focus, SUPER+SHIFT+E exits and autologin respawns the session.
 
-Not automated, deliberately: browser logins, GPG key import (kopia restore),
-rbw first-boot config (step 3), push access to the dotfiles repo (restore
-`~/.ssh` via kopia first, or add the new machine's key on GitHub).
+Not automated, deliberately: browser logins, GPG key import (from the old
+machine, not kopia), rbw first-boot config (step 3), push access to the
+dotfiles repo (old machine's `~/.ssh`, or a new key added on GitHub).

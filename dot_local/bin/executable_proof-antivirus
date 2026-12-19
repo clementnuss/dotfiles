@@ -1,7 +1,7 @@
 #!/bin/sh
 # Drata evidence, transcript-style. --eicar adds a detection test. No set -e: show failures too.
 
-printf '========== ClamAV / Drata evidence — %s ==========\n' "$(hostname)"
+printf '========== ClamAV / Drata evidence — %s ==========\n' "$(uname -n)"
 
 printf '$ date\n'; date
 

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Drata evidence: LUKS, transcript-style. No set -e: show failures too.
 
-printf '========== LUKS / Drata evidence — %s ==========\n' "$(hostname)"
+printf '========== LUKS / Drata evidence — %s ==========\n' "$(uname -n)"
 
 printf '$ date\n'; date
 

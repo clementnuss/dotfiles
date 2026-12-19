@@ -1,4 +1,6 @@
 # kopia ignore rules for the ~/.config source (gitignore syntax)
+# rbw: vault URL + email; re-entered by hand on a new machine (install/BRIDGE.md step 3)
+/rbw/
 /chromium/OptGuideOnDeviceModel/
 /chromium/component_crx_cache/
 /chromium/screen_ai/
