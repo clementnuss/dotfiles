@@ -27,7 +27,50 @@ and everything restored later.
    (`run_after_units.sh.tmpl`); units whose package wasn't installed yet are
    warned as "not found" and get enabled by the next apply.
    kanata only works once the udev rule + groups from `.root/README.md` are in.
-6. **Kopia** — all secrets from rbw, repository files stay machine-local.
+6. **Root-side manual pieces.** Apply installs the low-risk `.root/` files
+   and enables every unit in `units.yaml` (snapper-cleanup, all ClamAV
+   units); these stay manual because a mistake locks you out or hides a
+   `.pacnew`. Background and undo: `.root/README.md`, one section each.
+
+   **Autologin + hyprlock PAM** (without the first, boot stops at a tty
+   login, as on 2026-12-22; without the second, 3 fumbled unlocks lock
+   the account for 10 min):
+   ```sh
+   sudo install -D -m 644 ~/.local/share/chezmoi/.root/etc/systemd/system/getty@tty1.service.d/override.conf /etc/systemd/system/getty@tty1.service.d/override.conf
+   sudo install -m 644 ~/.local/share/chezmoi/.root/etc/pam.d/hyprlock /etc/pam.d/hyprlock
+   sudo systemctl daemon-reload
+   ```
+   Check: lock, mistype 3 times, then the right password unlocks at once.
+
+   **Snapper** (`snap-pac.ini` and the cleanup timer come with apply;
+   until this runs, pacman transactions get no rollback snapshots):
+   ```sh
+   sudo snapper -c root create-config /
+   sudo install -m 600 ~/.local/share/chezmoi/.root/etc/snapper/configs/root /etc/snapper/configs/root
+   sudo snapper -c root get-config | grep -E 'TIMELINE_CREATE|NUMBER_LIMIT'
+   ```
+   Expect `TIMELINE_CREATE no` and `NUMBER_LIMIT 20`. The next pacman
+   transaction must add a pre/post pair to `sudo snapper list`. The
+   one-time rollback test is in `.root/README.md` (Snapshots).
+
+   **ClamAV `clamd.conf`** (the scan excludes + the on-access paths). The
+   daemon needs the signature DB first: freshclam fetches it right after
+   apply, ~1 GB. Check `ls /var/lib/clamav` shows `main.cvd`/`daily.cld`,
+   then:
+   ```sh
+   sudo install -m 644 ~/.local/share/chezmoi/.root/etc/clamav/clamd.conf /etc/clamav/clamd.conf
+   sudo systemctl restart clamav-daemon clamav-clamonacc clamonacc-notify
+   systemctl is-active clamav-freshclam clamav-daemon clamav-clamonacc
+   proof-antivirus --eicar
+   ```
+   The last line is the Drata evidence block; `--eicar` proves detection
+   with the harmless test file and cleans up after itself.
+
+   **sudo fingerprint** (optional): `fprintd-enroll` first, then follow
+   `.root/README.md` (sudo fingerprint) with a root shell open; a broken
+   sudo stack locks you out of sudo.
+
+7. **Kopia** — all secrets from rbw, repository files stay machine-local.
    **Replacing a machine** (same hostname = same repo and snapshot sources):
    connect read-only, so the half-restored new machine can't snapshot over
    the old one's history while you migrate:
@@ -40,7 +83,7 @@ and everything restored later.
    `kopia-connect`. Idempotent; prints `kopia repository status` on success. A brand-new
    machine with no repo yet does `kopia repository create webdav …` once
    instead — a deliberate human decision (repo password choice).
-7. Data restore. Kopia holds exactly `kopia-backup`'s allowlist: `~/git`,
+8. Data restore. Kopia holds exactly `kopia-backup`'s allowlist: `~/git`,
    `~/Documents`, `~/.config` (browser profile included; `rbw/` excluded,
    step 3 stays manual), `~/.kube`, `~/.atuin`, zoxide, opencode.
    `kopia-restore`: fzf over the snapshots (newest first), then over the
@@ -51,9 +94,9 @@ and everything restored later.
    machine while it still exists (LocalSend, or a USB stick), or make new
    SSH keys and add them on GitHub. A machine whose predecessor is gone
    gets new keys.
-8. `reboot` → login on tty1 → `~/.zprofile` execs
+9. `reboot` → autologin on tty1 (step 6) → `~/.zprofile` execs
     `uwsm start hyprland-uwsm.desktop` → the boot chain from AGENTS.md.
-9. Smoke checklist (the AGENTS.md gotchas as a test list): bar + toasts
+10. Smoke checklist (the AGENTS.md gotchas as a test list): bar + toasts
     render, SUPER+P screenshot lands in `~/Pictures/Screenshots`,
     SUPER+CTRL+V clipboard picker (and the redact timer), SUPER+, clears
     notifications, fuzzel pickers at full width, xdg-open'd files steal
