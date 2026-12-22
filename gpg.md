@@ -76,6 +76,31 @@ gpg --list-packets FILE | grep -E '^:secret|keyid:|protected|gnu-dummy'
 even for real secret exports. After importing, `gpg -K` is authoritative:
 `sec` = master present, `sec#` = stub.
 
+## New machine: the daily keyring
+
+A laptop gets the **subkeys-only export** (`sec#` stub + `BD59…`), never the
+master. Tell the files apart with the section above: `gnu-dummy` on the
+`A99C6A4E3C856DA9` packet = the daily export (2026-12-22: `CJMN-2025-GPG.gpg`,
+4.5 KB); `protected` there = a master backup, which stays offline.
+
+```sh
+gpg --import /path/to/daily-export.gpg
+echo 05E5B89D80C25328FA6DC21FA99C6A4E3C856DA9:6: | gpg --import-ownertrust
+gpg -K --keyid-format long
+echo test | gpg --clearsign
+rm /path/to/daily-export.gpg
+```
+
+✅ `sec#` for the primary and `ssb ed25519/BD59E0A0BD89E70D` **without** `#`;
+`--clearsign` prints a signed block. The import asks the daily copy's own
+passphrase (see Backups); `gpg-unlock` presets it from rbw afterwards. The
+ownertrust line only silences `[unknown]` (Mental model). Git needs nothing:
+`signingkey` names the primary and gpg signs with its usable subkey.
+
+A master backup that landed on the laptop (2026-12-22: the full `.asc` in
+`~/Downloads`) gets deleted the same way. Plain `rm` is enough: `shred` can't
+overwrite in place on btrfs, and the disk is LUKS.
+
 ## Master session
 
 Do everything in **one dedicated terminal** and close it at the end: the
@@ -223,6 +248,9 @@ Check what a server publishes:
   dies on its own, and the ritual proves yearly that the backup opens.
 
 ## History
+
+- **2026-12-22** — laptop replaced: daily keyring restored from the
+  subkeys-only export (section "New machine"); `~/.gnupg` is not in kopia.
 
 - **2026-11-05** — added the VictoriaMetrics UID, revoked the PostFinance UID
   and the lost `EF60…` encryption subkey, new passphrase, first *complete*

@@ -37,6 +37,9 @@
 [credential "https://git.n8r.ch"]
 	helper =
 	helper = "!f() { test \"$1\" = get || exit 0; t=$(rbw get git.n8r.ch -f access-token) || exit 0; printf 'username=cjmnuss\\npassword=%s\\n' \"$t\"; }; f"
+# fetch over https (works before rbw's agent is up on a new machine), push over ssh
+[url "git@github.com:"]
+	pushInsteadOf = https://github.com/
 [filter "lfs"]
 	clean = git-lfs clean -- %f
 	smudge = git-lfs smudge -- %f

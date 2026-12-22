@@ -42,7 +42,7 @@ check "boot entry: cryptdevice + subvol=@" \
   "cat $m/boot/loader/entries/*.conf | grep -q 'cryptdevice=' && cat $m/boot/loader/entries/*.conf | grep -q 'rootflags=subvol=@'"
 check "no swap configured" "! grep -qw swap $m/etc/fstab && ! ls $m/etc/systemd/zram-generator.conf 2>/dev/null"
 check "user shell zsh"   "grep -q '^cjmnuss:.*:/usr/bin/zsh$\|^cjmnuss:.*:/bin/zsh$' $m/etc/passwd"
-check "console font ter-132b" "grep -qx 'FONT=ter-132b' $m/etc/vconsole.conf"
+check "console font ter-128b" "grep -qx 'FONT=ter-128b' $m/etc/vconsole.conf"
 check "hostname"         "grep -qx fw13-cjmn $m/etc/hostname"
 check "NetworkManager enabled" "ls $m/etc/systemd/system/multi-user.target.wants/ | grep -q NetworkManager"
 check "/scratch: plain ext4 on p3" '[ "$(blkid -o value -s TYPE /dev/nvme0n1p3)" = ext4 ]'

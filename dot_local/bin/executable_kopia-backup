@@ -17,12 +17,15 @@ fi
 kopia snapshot create \
     "$HOME/git" \
     "$HOME/Documents" \
+    "$HOME/Pictures" \
     "$HOME/.config" \
+    "$HOME/.claude" \
     "$HOME/.kube" \
     "$HOME/.atuin" \
     "$HOME/.local/share/zoxide" \
     "$HOME/.local/share/opencode" \
-    "$HOME/.local/state/opencode"
+    "$HOME/.local/state/opencode" \
+    "$HOME/.cache/cliphist"
 
 mkdir -p "${stamp%/*}"
 touch "$stamp"

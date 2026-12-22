@@ -23,6 +23,18 @@ and everything restored later.
    the whole desktop stack (it will prompt for the sudo password mid-apply —
    normal): official packages, then `yay-bootstrap` builds `yay-bin` from
    the AUR, then the AUR list.
+
+   **Push access** (after the apply: zshrc points `SSH_AUTH_SOCK` at rbw's
+   agent, so new shells see the keys). The clone stays HTTPS: gitconfig's
+   `pushInsteadOf` sends every `https://github.com/` push over SSH. A fresh
+   `~/.ssh` has no `known_hosts`; GitHub's host keys come from its API over
+   TLS, so nothing is accepted blind:
+   ```sh
+   mkdir -p -m 700 ~/.ssh
+   curl -fsSL https://api.github.com/meta | python3 -c 'import json,sys; print("\n".join("github.com " + k for k in json.load(sys.stdin)["ssh_keys"]))' >> ~/.ssh/known_hosts
+   ssh -T git@github.com
+   ```
+   `ssh -T` must greet you by username (it exits 1 by design: no shell).
 5. Services: apply already enabled every unit in `.chezmoidata/units.yaml`
    (`run_after_units.sh.tmpl`); units whose package wasn't installed yet are
    warned as "not found" and get enabled by the next apply.
@@ -49,7 +61,9 @@ and everything restored later.
    sudo install -m 600 ~/.local/share/chezmoi/.root/etc/snapper/configs/root /etc/snapper/configs/root
    sudo snapper -c root get-config | grep -E 'TIMELINE_CREATE|NUMBER_LIMIT'
    ```
-   Expect `TIMELINE_CREATE no` and `NUMBER_LIMIT 20`. The next pacman
+   Expect `TIMELINE_CREATE no` and `NUMBER_LIMIT 20`. `create-config`
+   also enables `snapper-timeline.timer`: the next `chezmoi apply` disables
+   it again (`units.yaml`), printing `disable snapper-timeline.timer`. The next pacman
    transaction must add a pre/post pair to `sudo snapper list`. The
    one-time rollback test is in `.root/README.md` (Snapshots).
 
@@ -84,16 +98,17 @@ and everything restored later.
    machine with no repo yet does `kopia repository create webdav …` once
    instead — a deliberate human decision (repo password choice).
 8. Data restore. Kopia holds exactly `kopia-backup`'s allowlist: `~/git`,
-   `~/Documents`, `~/.config` (browser profile included; `rbw/` excluded,
-   step 3 stays manual), `~/.kube`, `~/.atuin`, zoxide, opencode.
+   `~/Documents`, `~/Pictures`, `~/.config` (browser profile included;
+   `rbw/` excluded, step 3 stays manual), `~/.claude` (sessions, memory,
+   english-log; login token excluded), `~/.kube`, `~/.atuin`, zoxide,
+   opencode, and cliphist's clipboard history (on purpose).
    `kopia-restore`: fzf over the snapshots (newest first), then over the
    files in the one you pick; restores in place and **keeps existing files**
    (`--overwrite` to roll them back, `--to DIR` to restore elsewhere).
-   **Not in kopia, by design**: `~/.ssh`, `~/.gnupg` (keys stay off the
-   backup server), and `~/Pictures`. Copy those straight from the old
-   machine while it still exists (LocalSend, or a USB stick), or make new
-   SSH keys and add them on GitHub. A machine whose predecessor is gone
-   gets new keys.
+   **Not in kopia, by design**: `~/.ssh` and `~/.gnupg` (keys stay off the
+   backup server). SSH keys live in rbw (its agent, `SSH_AUTH_SOCK` in
+   zshrc), so `~/.ssh` only needs `known_hosts` (step 4). The GPG signing
+   subkey comes from its own export: `gpg.md`, "New machine".
 9. `reboot` → autologin on tty1 (step 6) → `~/.zprofile` execs
     `uwsm start hyprland-uwsm.desktop` → the boot chain from AGENTS.md.
 10. Smoke checklist (the AGENTS.md gotchas as a test list): bar + toasts
@@ -102,6 +117,5 @@ and everything restored later.
     notifications, fuzzel pickers at full width, xdg-open'd files steal
     focus, SUPER+SHIFT+E exits and autologin respawns the session.
 
-Not automated, deliberately: browser logins, GPG key import (from the old
-machine, not kopia), rbw first-boot config (step 3), push access to the
-dotfiles repo (old machine's `~/.ssh`, or a new key added on GitHub).
+Not automated, deliberately: browser logins, GPG key import (`gpg.md`, not
+kopia), rbw first-boot config (step 3), GitHub's `known_hosts` (step 4).

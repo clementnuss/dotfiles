@@ -1,0 +1,6 @@
+# bare `tmux` attaches/creates session 1: C-M-1..9 (tmux.conf) switch sessions 1-9, a default "0" is unreachable
+if (( $# )); then
+  command tmux "$@"
+else
+  command tmux new-session -A -s 1
+fi
