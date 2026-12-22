@@ -85,7 +85,11 @@ The kanata systemd user service creates a virtual keyboard via
 boot. Group membership (`input` + `uinput`) is also required and only takes
 effect after a new login.
 
-Install:
+The groups are automatic: `run_after_groups.sh` creates `uinput` and adds
+the user to both on every apply where they're missing (then reboot).
+The rule and the module-load file are installed by the root-files script.
+
+Manual install (what those scripts do):
 
     sudo groupadd --system uinput
     sudo usermod -aG input,uinput cjmnuss
