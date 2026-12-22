@@ -1,0 +1,52 @@
+#!/bin/bash
+# fzf over kopia: pick a snapshot, then a file or directory in it, restore it in place.
+# usage: kopia-restore [--overwrite] [--to DIR]
+#   default: existing files are kept, missing ones restored: safe on a half-restored machine
+#   --overwrite  roll existing files back to the snapshot's version
+#   --to DIR     restore under DIR instead of the original path (compare first)
+# Works on a read-only connection (kopia-connect --readonly).
+set -euo pipefail
+
+# not --skip-existing: it only skips files identical to the snapshot and replaces edited ones
+# (tested on kopia 0.23.1). Refusing overwrites makes each kept file an error, hence --ignore-errors.
+skip=(--no-overwrite-files --no-overwrite-symlinks --ignore-errors) to=
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --overwrite) skip=() ;;
+        --to) to=${2:?--to needs a directory}; shift ;;
+        *) sed -n '2,7s/^# \{0,1\}//p' "$0"; exit 2 ;;
+    esac
+    shift
+done
+
+snap=$(kopia snapshot list --json | python3 -c '
+import json, sys
+for m in sorted(json.load(sys.stdin), key=lambda m: m["startTime"], reverse=True):
+    s = m["rootEntry"].get("summ", {})
+    print(m["rootEntry"]["obj"], m["startTime"][:16].replace("T", " "), m["source"]["path"],
+          f"{s.get('size', 0) / 1e9:.1f} GB", f"{s.get('files', 0)} files", sep="\t")
+' | fzf --delimiter='\t' --with-nth=2.. --prompt='snapshot> ' \
+        --header='newest first; type to filter (e.g. .config)') || exit 0
+IFS=$'\t' read -r obj when root _ <<<"$snap"
+
+# ./ = the whole snapshot; directories end in /
+export OBJ=$obj
+rel=$({ echo ./; kopia ls -r "$obj" | sed "s|^$obj/||"; } |
+    fzf --prompt="$root/" --header="$when  ($root)" \
+        --preview='p={}; case "$p" in ./) kopia ls -l "$OBJ" ;; */) kopia ls -l "$OBJ/$p" ;; *) kopia show "$OBJ/$p" | head -c 20000 ;; esac') || exit 0
+
+rel=${rel%/}
+[ "$rel" = . ] && rel=
+src=$obj${rel:+/$rel}
+target=${to:-$root}${rel:+/$rel}
+[ -n "$to" ] && target=${to%/}/$(basename "$root")${rel:+/$rel}
+
+printf 'restore  %s\nfrom     %s, %s\nto       %s\nexisting %s\n' \
+    "${rel:-(whole snapshot)}" "$root" "$when" "$target" \
+    "$([ ${#skip[@]} -gt 0 ] && echo 'kept (--overwrite to replace)' || echo REPLACED)"
+read -rp 'go? [y/N] ' ok </dev/tty
+[ "$ok" = y ] || exit 0
+mkdir -p "$(dirname "$target")"  # kopia creates no parents for a single file
+# kept files show up as "already exists" errors: hide those, keep every other error visible
+kopia restore "$src" "$target" "${skip[@]}" 2>&1 | grep -v 'already exists' || true
+[ ${#skip[@]} -eq 0 ] || echo '("ignored N errors" = N existing files kept)'

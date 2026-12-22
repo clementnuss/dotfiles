@@ -43,7 +43,9 @@ and everything restored later.
 7. Data restore. Kopia holds exactly `kopia-backup`'s allowlist: `~/git`,
    `~/Documents`, `~/.config` (browser profile included; `rbw/` excluded,
    step 3 stays manual), `~/.kube`, `~/.atuin`, zoxide, opencode.
-   `kopia snapshot list` → `kopia restore <snapshot-id> ~/<path>`.
+   `kopia-restore`: fzf over the snapshots (newest first), then over the
+   files in the one you pick; restores in place and **keeps existing files**
+   (`--overwrite` to roll them back, `--to DIR` to restore elsewhere).
    **Not in kopia, by design**: `~/.ssh`, `~/.gnupg` (keys stay off the
    backup server), and `~/Pictures`. Copy those straight from the old
    machine while it still exists (LocalSend, or a USB stick), or make new
