@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Chromium Private
+GenericName=Web Browser
+Comment=Chromium, private profile
+Exec=/usr/bin/chromium --profile-directory=Default %U
+Icon=chromium
+Terminal=false
+Categories=Network;WebBrowser;
+StartupWMClass=chromium

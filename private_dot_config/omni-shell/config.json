@@ -1,9 +1,10 @@
 {
   "themeName": "Catppuccin Latte",
-  "fontSize": 13,
-  "xsFontSize": 9,
+  "fontSize": 12,
+  "xsFontSize": 8,
   "padding": 7,
-  "barHeight": 28,
+  "barHeight": 26,
+  "radius": 0,
   "opacity": 0.9,
   "opaqueOpacity": 0.9,
   "colors": {

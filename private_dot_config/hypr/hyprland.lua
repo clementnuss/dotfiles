@@ -22,6 +22,10 @@ hl.config({
         allow_session_lock_restore = true, -- lets a crashed hyprlock be re-run from a TTY
         focus_on_activate          = true, -- xdg-open'd files focus the already-open app
     },
+    general = {
+        gaps_in  = 3,
+        gaps_out = 8,
+    },
     animations = {
         enabled = false,
     },
@@ -60,6 +64,14 @@ hl.window_rule({
     float  = true,
     size   = "monitor_w*0.5 monitor_h*0.6",
     center = true,
+})
+
+-- SDL windows always float (a tile rule loses to their fixed-size request): a visible border to drag
+hl.window_rule({
+    name         = "freerdp",
+    match        = { class = "^com\\.freerdp\\.client\\..*$" },
+    border_size  = 7,
+    border_color = "rgba(8839efff) rgba(bcc0ccff)", -- Latte mauve focused, surface1 not
 })
 
 for i = 1, 9 do

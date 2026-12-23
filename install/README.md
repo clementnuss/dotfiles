@@ -79,7 +79,7 @@ Optionally run `BRIDGE.md` steps 1–4 inside it as a dry run of the bridge.
 | runbook step | archinstall key |
 |---|---|
 | `sgdisk` ESP 1G + cryptroot | `disk_config` manual partitioning; ESP flags `boot` + `esp`; root sized by `fit-root.py` |
-| (new) 100 GiB unencrypted `/scratch` at the disk's end | third partition, ext4 `noatime`, `chown` via `custom_commands` |
+| (new) 100 GiB `/scratch` at the disk's end | third partition, its own LUKS2 (keyfile on root, see below), ext4 `noatime`, `chown` via `custom_commands` |
 | `luksFormat --type luks2 --pbkdf argon2id` | `disk_config.disk_encryption` on the root partition's `obj_id` + creds `encryption_password` (argon2id is cryptsetup's LUKS2 default — verify at VM). Mapper name is `root`, not run #1's `cryptroot` |
 | btrfs `@`+`@home` only, `zstd:1`, `noatime` | `btrfs` subvolume list + `mount_options` |
 | no swap at install time | `swap.enabled: false` (zram comes with the first `chezmoi apply`, `.root/`) |
@@ -153,8 +153,8 @@ Optionally run `BRIDGE.md` steps 1–4 inside it as a dry run of the bridge.
   (`0B` = fstrim silently skips `/` and `/home`). Accepted cost: the
   free-block layout is visible on the raw disk. archinstall also leaves
   `fstrim.timer` off on btrfs (its issue #1837); `units.yaml` enables it
-- `/scratch`: `lsblk -f` shows p3 as plain ext4 (no crypto_LUKS), owned
-  by `cjmnuss`
+- `/scratch`: `lsblk -f` shows p3 as crypto_LUKS → ext4, mounted without a
+  second prompt, owned by `cjmnuss`
 - `swapon --show` empty: no swap until the first `chezmoi apply` installs
   the zram config from `.root/` (half of RAM, zstd)
 - `getent passwd cjmnuss` ends in `/usr/bin/zsh` (from `custom_commands`)
@@ -175,16 +175,30 @@ ISO → `cryptsetup open /dev/nvme0n1p2 root` → mount
 `p1` → `/mnt/boot`) → `arch-chroot /mnt`. Cmdline-only fixes (typo in the
 boot entry) need no `mkinitcpio -P`; HOOKS changes do.
 
-## `/scratch`: the unencrypted partition
+## `/scratch`: the load-test partition
 
-100 GiB ext4 at the end of the disk, mounted at `/scratch`, for load tests:
-no dm-crypt layer on the I/O path, numbers closer to the raw NVMe. Raw-device
-benchmarks: `sudo umount /scratch`, then use `/dev/nvme0n1p3` directly
+100 GiB ext4 at the end of the disk, mounted at `/scratch`, for load tests and
+the Windows VM: no btrfs CoW, no snapper, no fuse-overlayfs. Raw-device
+benchmarks: `sudo umount /scratch`, then use `/dev/mapper/ainstnvme0n1p3`
 (`mkfs.ext4` it again after).
 
-- **Not encrypted at rest, on purpose.** Put generated or public data only:
-  no customer data, no credentials, no work documents. It's the one place
-  on this disk that a stolen laptop gives away.
+- **Encrypted, with its own LUKS2.** archinstall encrypts every partition
+  listed in `disk_encryption.partitions`; a non-root one gets a random
+  keyfile on the encrypted root (`/etc/cryptsetup-keys.d/ainstnvme0n1p3.key`,
+  0400, key slot 1) and a `crypttab` entry, so it unlocks at boot without a
+  second prompt. archinstall also enrolls the install passphrase (slot 0);
+  `custom_commands` removes it, so the keyfile is the only key: changing
+  root's passphrase can't leave an old one that still opens `/scratch`.
+  Cost: no recovery without root, which is fine for disposable data. The
+  keyfile opens only this header, not root's. `ainst<partition>` is
+  archinstall's mapper name.
+- **Cost: measured, negligible.** `cryptsetup benchmark`: AES-XTS 8.4 GiB/s
+  encrypt, 9.8 GiB/s decrypt on one core (VAES), above the NVMe's
+  sequential speed; VictoriaMetrics load tests are CPU-bound anyway. The
+  persistent `no_read_workqueue`/`no_write_workqueue` flags
+  (`custom_commands`) drop dm-crypt's queueing latency on small random I/O.
+  Unencrypted, it also showed up in `proof-encryption`'s `lsblk` as an
+  exception to explain (2026-12-23: converted on fw13).
 - Out of every safety net: not in snapper (separate fs), not in kopia (not
   on the allowlist), excluded from the weekly ClamAV scan
   (`.root/etc/clamav/clamd.conf`).

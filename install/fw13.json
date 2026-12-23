@@ -118,7 +118,8 @@
     "disk_encryption": {
       "encryption_type": "luks",
       "partitions": [
-        "ca826896-c0a6-4e52-abb2-7f929c872a63"
+        "ca826896-c0a6-4e52-abb2-7f929c872a63",
+          "5d1f0c3e-9b2a-4f6e-8c71-2a4e6b9d0f13"
       ],
       "lvm_volumes": []
     }
@@ -164,6 +165,8 @@
   "timezone": "Europe/Zurich",
   "custom_commands": [
     "chsh -s /usr/bin/zsh cjmnuss",
-    "chown cjmnuss:cjmnuss /scratch"
+    "chown cjmnuss:cjmnuss /scratch",
+    "cryptsetup refresh --key-file /etc/cryptsetup-keys.d/ainstnvme0n1p3.key --perf-no_read_workqueue --perf-no_write_workqueue --persistent ainstnvme0n1p3",
+    "cryptsetup -q luksKillSlot --key-file /etc/cryptsetup-keys.d/ainstnvme0n1p3.key /dev/nvme0n1p3 0"
   ]
 }

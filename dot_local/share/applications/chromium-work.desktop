@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Chromium Work
+GenericName=Web Browser
+Comment=Chromium, work profile
+Exec=/usr/bin/chromium "--profile-directory=Profile 1" %U
+Icon=victoriametrics
+Terminal=false
+Categories=Network;WebBrowser;
+StartupWMClass=chromium

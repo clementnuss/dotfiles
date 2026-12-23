@@ -45,13 +45,16 @@ check "user shell zsh"   "grep -q '^cjmnuss:.*:/usr/bin/zsh$\|^cjmnuss:.*:/bin/z
 check "console font ter-128b" "grep -qx 'FONT=ter-128b' $m/etc/vconsole.conf"
 check "hostname"         "grep -qx fw13-cjmn $m/etc/hostname"
 check "NetworkManager enabled" "ls $m/etc/systemd/system/multi-user.target.wants/ | grep -q NetworkManager"
-check "/scratch: plain ext4 on p3" '[ "$(blkid -o value -s TYPE /dev/nvme0n1p3)" = ext4 ]'
+check "/scratch: LUKS2 on p3" '[ "$(blkid -o value -s TYPE /dev/nvme0n1p3)" = crypto_LUKS ] && cryptsetup luksDump /dev/nvme0n1p3 | grep -q "^Version:\s*2"'
+check "/scratch: no-workqueue flags persisted" 'cryptsetup luksDump /dev/nvme0n1p3 | grep "^Flags:" | grep -q no-read-workqueue'
+check "/scratch: keyfile is the only key slot" '[ "$(cryptsetup luksDump /dev/nvme0n1p3 | grep -cE "^\s+[0-9]+: luks2")" = 1 ] && cryptsetup luksDump /dev/nvme0n1p3 | grep -qE "^\s+1: luks2"'
+check "/scratch: crypttab keyfile, 0400" 'grep -q "^ainstnvme0n1p3 UUID=.* /etc/cryptsetup-keys.d/ainstnvme0n1p3.key luks" $m/etc/crypttab && [ "$(stat -c %a $m/etc/cryptsetup-keys.d/ainstnvme0n1p3.key)" = 400 ]'
 check "/scratch in fstab, noatime" 'grep -E "\s/scratch\s" $m/etc/fstab | grep -q noatime'
-check "/scratch owned by uid 1000" 'mkdir -p /tmp/s && mount /dev/nvme0n1p3 /tmp/s && [ "$(stat -c %u /tmp/s)" = 1000 ]; r=$?; umount /tmp/s 2>/dev/null; [ $r = 0 ]'
+check "/scratch: keyfile opens it, ext4 owned by uid 1000" '[ -e /dev/mapper/ainstnvme0n1p3 ] || cryptsetup open --key-file $m/etc/cryptsetup-keys.d/ainstnvme0n1p3.key /dev/nvme0n1p3 ainstnvme0n1p3; mkdir -p /tmp/s && mount /dev/mapper/ainstnvme0n1p3 /tmp/s && [ "$(stat -c %u /tmp/s)" = 1000 ]; r=$?; umount /tmp/s 2>/dev/null; [ $r = 0 ]'
 check "root locked"      "grep -q '^root:[!*]' $m/etc/shadow"
 
 echo "--- evidence"
-grep '^HOOKS' $m/etc/mkinitcpio.conf; cat $m/etc/fstab; cat $m/boot/loader/entries/*.conf
+grep '^HOOKS' $m/etc/mkinitcpio.conf; cat $m/etc/fstab $m/etc/crypttab; cat $m/boot/loader/entries/*.conf
 grep '^cjmnuss:' $m/etc/passwd
 [ $fails = 0 ] && echo "RESULT ok" || echo "RESULT fail"
 # VM only, after the checks: LUKS prompt + login on the serial console for phase 2
