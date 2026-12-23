@@ -118,6 +118,16 @@ desk distance; 255 is fully blurred). Installed by the root-files script.
 Retune live with `v4l2-ctl -d /dev/v4l/by-id/usb-Alpha_Imaging_Tech._Corp._Razer_Kiyo-video-index0 -c focus_absolute=<n>`,
 then update the rule. A web app can re-enable autofocus; a replug resets it.
 
+## DALI USB access (Windows VM)
+
+`etc/udev/rules.d/70-dali-usb.rules`: tags the Lunatone DALI USB (`17b5:0020`)
+`uaccess`, so logind gives the logged-in user rw on its `/dev/bus/usb` node.
+Rootless podman bind-mounts that node into `windows.container`, where QEMU's
+`usb-host` takes the device over (detaching `usbhid`), which needs write
+access. Installed by the root-files script. Verify with the adapter plugged
+in: `getfacl /dev/bus/usb/<bus>/<dev>` lists `user:cjmnuss:rw-` (find the
+numbers with `cyme`).
+
 ## Battery charge limit (70%)
 
 `etc/modprobe.d/cros-charge-control.conf` makes `cros_charge_control` probe on

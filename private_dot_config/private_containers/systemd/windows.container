@@ -1,0 +1,35 @@
+# No [Install] on purpose: `systemctl --user start windows`, then http://127.0.0.1:8006
+# (first start: ~5 GB download + unattended install, 15-30 min). RDP (clipboard, resizable):
+#   sdl-freerdp3 /v:127.0.0.1 /u:Docker /p:admin /cert:ignore /dynamic-resolution +clipboard
+# Plug the DALI USB in BEFORE starting: usb-host only grabs devices present at start.
+[Unit]
+Description=Windows 10 LTSC (dockur) for DALI Cockpit + the Lunatone DALI USB
+
+[Container]
+Image=docker.io/dockurr/windows:6.06
+ContainerName=windows
+# dockur's entrypoint needs root: override containers.conf's userns=keep-id.
+# host = plain rootless mapping (container root = cjmnuss), so the udev ACL still applies.
+UserNS=host
+Environment=VERSION=10l RAM_SIZE=4G CPU_CORES=2 DISK_SIZE=40G
+Environment="ARGUMENTS=-device usb-host,vendorid=0x17b5,productid=0x0020"
+AddDevice=/dev/kvm
+AddDevice=/dev/net/tun
+# rootless: needs rw on the node, granted by .root/etc/udev/rules.d/70-dali-usb.rules
+AddDevice=/dev/bus/usb
+AddCapability=NET_ADMIN
+# /scratch: plain ext4 (no fuse-overlayfs), outside kopia and the ClamAV scan
+Volume=/scratch/windows:/storage
+# Windows' "Shared" desktop folder / Z: (installers in, config exports out; kopia-backed)
+Volume=%h/Documents/dali:/shared
+PublishPort=127.0.0.1:8006:8006
+PublishPort=127.0.0.1:3389:3389/tcp
+PublishPort=127.0.0.1:3389:3389/udp
+# Windows gets 2 min to shut down cleanly
+StopTimeout=120
+
+[Service]
+ExecStartPre=/usr/bin/mkdir -p /scratch/windows %h/Documents/dali
+# first start pulls the image
+TimeoutStartSec=600
+TimeoutStopSec=150

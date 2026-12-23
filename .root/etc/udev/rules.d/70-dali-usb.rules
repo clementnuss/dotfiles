@@ -1,0 +1,3 @@
+# Lunatone DALI USB (17b5:0020): rw for the logged-in user, so rootless podman can hand it to QEMU (windows.container).
+# 70-, not 99-: 73-seat-late.rules turns the uaccess tag into an ACL, so the tag must be set before it runs.
+SUBSYSTEM=="usb", ATTR{idVendor}=="17b5", ATTR{idProduct}=="0020", TAG+="uaccess"

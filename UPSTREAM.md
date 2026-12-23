@@ -24,6 +24,30 @@ the entry once upstream ships it and drop the local workaround.
   with a blue unread state needs upstream module changes (draft in the Issue drafts section).
   https://git.macocian.com/radumaco/omni-shell
 
+- **omni-shell — empty workspace shows only a tiny corner number.**
+  `modules/Workspaces.qml` draws the workspace id as a top-left badge at
+  `xsFontSize`, sized for a pill full of icons; an empty pill is just that
+  badge, so the number reads like a subscript (draft in the Issue drafts section).
+  https://git.macocian.com/radumaco/omni-shell
+
+- **omni-shell — clock format is hardcoded (no seconds).**
+  `modules/Clock.qml` hardcodes `"dd MMM HH:mm"` with `SystemClock.Minutes`;
+  a `clockFormat` config key would allow seconds (draft in the Issue drafts section).
+  https://git.macocian.com/radumaco/omni-shell
+
+- **omni-shell — bar tooltips sized off `xsFontSize`.**
+  `BarTooltip.qml` uses `xsFontSize * 1.5`, so with a small `fontSize` the
+  hover text is larger than the bar text it describes. Local workaround:
+  `xsFontSize` set to 2/3 of `fontSize` in config.json (8 → 12px). Should
+  follow `Theme.fontSize`.
+  https://git.macocian.com/radumaco/omni-shell
+
+- **omni-shell — Control Center tiles can't be hidden.**
+  `ControlCenter.qml` hardcodes `["wifi", "bluetooth", "vpn", "dnd"]`; the VPN
+  tile drives Proton VPN (`proton0`) and is dead weight with WireGuard. A
+  `hiddenTiles` config key would fix it (draft in the Issue drafts section).
+  https://git.macocian.com/radumaco/omni-shell
+
 - **extrakto — Wayland clipboard auto-detection.**
   Auto-detection only checks `XDG_SESSION_TYPE == "wayland"`, which tmux session
   env often reports as `tty`, silently falling back to a missing `xclip` (exit
@@ -335,3 +359,74 @@ the entry once upstream ships it and drop the local workaround.
 > That also gets crash supervision for free — a died agent restarts
 > instead of quietly leaving the device dark in Drata. (Running this
 > unit as a local workaround since 2026-11-03.)
+
+### omni-shell — workspace number on an empty workspace
+
+> **Title: Workspaces: center the number on an empty workspace**
+>
+> `modules/Workspaces.qml` always renders the id as a corner badge
+> (`xsFontSize`, top-left, `topMargin: -2`). That works next to app icons,
+> but an empty workspace (the focused one, typically) has no icons: the pill
+> shrinks to `padding * 2` wide and the badge sits alone in its corner, like a
+> subscript. Suggestion: when `toplevels.values.length === 0`, show the number
+> centered at `Theme.fontSize` instead of the badge:
+>
+> ```qml
+> readonly property bool empty: modelData.toplevels.values.length === 0
+> implicitWidth: (empty ? wsLabel.implicitWidth : wsRow.implicitWidth) + Theme.padding * 2
+>
+> Text { id: wsNumber; visible: !wsItem.empty; /* badge, unchanged */ }
+> Text {
+>     id: wsLabel
+>     visible: wsItem.empty
+>     anchors.centerIn: parent
+>     text: wsItem.modelData.id
+>     color: Theme.active
+>     font.family: Theme.fontFamily
+>     font.pixelSize: Theme.fontSize
+> }
+> ```
+
+### omni-shell — configurable clock format
+
+> **Title: Clock: configurable format (e.g. seconds)**
+>
+> `modules/Clock.qml` hardcodes `"dd MMM HH:mm"` and `SystemClock.Minutes`.
+> Suggestion: a `clockFormat` key in config.json (default unchanged), with the
+> precision derived from it so seconds tick:
+>
+> ```qml
+> SystemClock {
+>     id: clock
+>     precision: Config.clockFormat.indexOf("s") >= 0 ? SystemClock.Seconds : SystemClock.Minutes
+> }
+> Text { text: Qt.formatDateTime(clock.date, Config.clockFormat) /* … */ }
+> ```
+>
+> Related: `BarTooltip.qml` sizes its text at `xsFontSize * 1.5`, so with a
+> compact `fontSize` (12) the tooltip ends up larger than the bar; using
+> `Theme.fontSize` there would keep them in step.
+
+### omni-shell — hide built-in Control Center tiles
+
+> **Title: Control Center: config key to hide built-in tiles**
+>
+> `tileIds` in `ControlCenter.qml` always includes wifi, bluetooth, vpn and
+> dnd. The VPN tile only drives Proton VPN (`interfaceName: "proton0"`), so on
+> a WireGuard or no-VPN machine it's a tile that does nothing — which the
+> comment above `tileIds` says the grid should avoid. Suggestion: a
+> `hiddenTiles` array in config.json (default `[]`), filtered last so
+> extension ids can be hidden too:
+>
+> ```qml
+> readonly property var tileIds: {
+>     var t = ["wifi", "bluetooth", "vpn", "dnd"];
+>     if (PowerProfileService.available)
+>         t.push("powerprofile");
+>     return t.concat(ExtensionService.visibleIds)
+>             .filter(id => Config.hiddenTiles.indexOf(id) < 0);
+> }
+> ```
+>
+> Alternatively, show the VPN tile only when its backend is usable (like
+> `PowerProfileService.available`).

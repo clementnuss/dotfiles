@@ -168,6 +168,7 @@ packages:
   vms:
     official:
       - edk2-ovmf
+      - freerdp  # sdl-freerdp3: RDP into windows.container
       - qemu-base
 
   cloud:
@@ -202,14 +203,16 @@ packages:
       - signal-desktop
       - strawberry
     aur:
-      - artcraft-pdfcraft-bin
       - kopia-bin
+      - lightcraft-bin
       - localsend-bin
       - masterpdfeditor
       - onlyoffice-bin
+      - pdfcraft-bin
       - rustdesk-bin
       - seadrive-gui
       - slack-desktop
+      - vectorcraft-bin
       - vial-appimage
 
   work:
