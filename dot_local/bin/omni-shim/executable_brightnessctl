@@ -16,7 +16,11 @@ getvcp() {
 }
 
 if [ "$1" = "-m" ] && [ $# -eq 1 ]; then
-    getvcp || exec "$REAL" "$@"
+    # -3029 = cached display unplugged (each call then retries ~3s): Detect. Undocked = -3020, never Detects.
+    getvcp || {
+        [ "$status" = "-3029" ] && busctl --user call "$SVC" "$OBJ" "$IFACE" Detect u 0 >/dev/null 2>&1
+        exec "$REAL" "$@"
+    }
     echo "asus-ddc,backlight,$cur,$((cur * 100 / max))%,$max"
     exit 0
 fi

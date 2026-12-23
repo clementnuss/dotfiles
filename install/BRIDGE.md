@@ -80,6 +80,14 @@ and everything restored later.
    The last line is the Drata evidence block; `--eicar` proves detection
    with the harmless test file and cleans up after itself.
 
+   **Printer** (CUPS queue, driverless; at home, the printer's name must
+   resolve — `print.md`):
+   ```sh
+   sudo lpadmin -p MFC-L8690CDW -E -v ipp://Brother-L8690CDW-ClemJul/ipp/print -m everywhere
+   sudo lpoptions -d MFC-L8690CDW
+   lpstat -v -d
+   ```
+
    **sudo fingerprint** (optional): `fprintd-enroll` first, then follow
    `.root/README.md` (sudo fingerprint) with a root shell open; a broken
    sudo stack locks you out of sudo.
