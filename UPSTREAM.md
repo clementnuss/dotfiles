@@ -48,6 +48,12 @@ the entry once upstream ships it and drop the local workaround.
   `hiddenTiles` config key would fix it (draft in the Issue drafts section).
   https://git.macocian.com/radumaco/omni-shell
 
+- **omni-shell — no way to hide the bar.**
+  No IPC target or config key toggles the bar's `PanelWindow`s, and Hyprland
+  can't hide another client's layer surface; killing quickshell also kills
+  the launcher, toasts and clipboard history (draft in the Issue drafts section).
+  https://git.macocian.com/radumaco/omni-shell
+
 - **extrakto — Wayland clipboard auto-detection.**
   Auto-detection only checks `XDG_SESSION_TYPE == "wayland"`, which tmux session
   env often reports as `tty`, silently falling back to a missing `xclip` (exit
@@ -430,3 +436,27 @@ the entry once upstream ships it and drop the local workaround.
 >
 > Alternatively, show the VPN tile only when its backend is usable (like
 > `PowerProfileService.available`).
+
+### omni-shell — IPC target to show/hide the bar
+
+> **Title: IPC target to toggle the bar**
+>
+> There's no way to hide the bar for a distraction-free screen: no IPC
+> target, no config key. Everything else lives in the same process (launcher,
+> toasts, clipboard history), so stopping quickshell isn't a workaround.
+> Suggestion, next to the existing handlers in `shell.qml`:
+>
+> ```qml
+> property bool barVisible: true
+> IpcHandler {
+>     target: "bar"
+>     function toggle(): void { root.barVisible = !root.barVisible; }
+>     function show(): void { root.barVisible = true; }
+>     function hide(): void { root.barVisible = false; }
+> }
+> // in the Variants delegate:
+> PanelWindow { visible: root.barVisible /* … */ }
+> ```
+>
+> A hidden `PanelWindow` drops its exclusive zone, so tiled windows take the
+> freed space.

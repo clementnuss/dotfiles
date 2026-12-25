@@ -1,0 +1,20 @@
+#!/bin/bash
+# Fuzzy-find Hyprland shortcuts (descriptions from hyprland.lua); Enter runs the chosen one.
+# Runs it via the `keybinds` table in hyprland.lua: wtype's virtual keyboard doesn't trigger binds.
+set -euo pipefail
+
+# modmask bits: SHIFT 1, CTRL 4, ALT 8, SUPER 64
+rows=$(hyprctl binds -j | jq -r '
+  .[] | select(.mouse | not) | select(.has_description) | select(.key != "slash") |
+  ([ (if .modmask / 64 % 2 >= 1 then "SUPER" else empty end),
+     (if .modmask / 4  % 2 >= 1 then "CTRL"  else empty end),
+     (if .modmask / 8  % 2 >= 1 then "ALT"   else empty end),
+     (if .modmask      % 2 >= 1 then "SHIFT" else empty end), .key ] | join("+")) as $combo
+  | "\($combo)\t\(.description)"' |
+  awk -F'\t' '!seen[$0]++ { printf "%-22s  %s\t%s\n", $1, $2, $2 }')
+
+choice=$(cut -f1 <<<"$rows" | fuzzel --dmenu --index --prompt 'keys ' --width 60 --lines 20) || exit 0
+desc=$(sed -n "$((choice + 1))p" <<<"$rows" | cut -f2)
+desc=${desc//\\/\\\\}
+desc=${desc//\"/\\\"}
+hyprctl eval "hl.dispatch(keybinds[\"$desc\"])" >/dev/null

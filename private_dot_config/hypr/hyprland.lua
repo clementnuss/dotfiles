@@ -34,29 +34,37 @@ hl.config({
     },
 })
 
-hl.bind(mainMod .. " + Return",    hl.dsp.exec_cmd(term))
-hl.bind(mainMod .. " + D",         hl.dsp.exec_cmd(launcher))
-hl.bind(mainMod .. " + Space",     hl.dsp.exec_cmd(launcher))
-hl.bind(mainMod .. " + period",    hl.dsp.exec_cmd("rofimoji --selector fuzzel --typer wtype --clipboarder wl-copy --action type copy --skin-tone neutral --prompt emoji"))
-hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("uwsm stop"))
-hl.bind(mainMod .. " + Q",         hl.dsp.window.kill())
-hl.bind(mainMod .. " + F",         hl.dsp.window.fullscreen({ action = "toggle" }))
-hl.bind(mainMod .. " + V",         hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + B",         hl.dsp.exec_cmd(browser))
-hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd(term .. " -e btop"))
-hl.bind(mainMod .. " + SHIFT + F", hl.dsp.exec_cmd("strata"))
-hl.bind(mainMod .. " + C",         hl.dsp.exec_cmd("omni-shell-ipc control toggle"))
+-- global so ~/.local/bin/keybinds can run an action: hyprctl eval 'hl.dispatch(keybinds["Terminal"])'
+keybinds = {}
+local function bind(keys, action, opts)
+    if opts and opts.description then keybinds[opts.description] = action end
+    hl.bind(keys, action, opts)
+end
+
+bind(mainMod .. " + Return",    hl.dsp.exec_cmd(term), { description = "Terminal" })
+bind(mainMod .. " + D",         hl.dsp.exec_cmd(launcher), { description = "Launcher" })
+bind(mainMod .. " + Space",     hl.dsp.exec_cmd(launcher), { description = "Launcher" })
+bind(mainMod .. " + period",    hl.dsp.exec_cmd("rofimoji --selector fuzzel --typer wtype --clipboarder wl-copy --action type copy --skin-tone neutral --prompt emoji"), { description = "Emoji picker" })
+bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("uwsm stop"), { description = "Log out (stop the session)" })
+bind(mainMod .. " + Q",         hl.dsp.window.kill(), { description = "Close window" })
+bind(mainMod .. " + F",         hl.dsp.window.fullscreen({ action = "toggle" }), { description = "Fullscreen" })
+bind(mainMod .. " + V",         hl.dsp.window.float({ action = "toggle" }), { description = "Float / tile window" })
+bind(mainMod .. " + B",         hl.dsp.exec_cmd(browser), { description = "Browser" })
+bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd(term .. " -e btop"), { description = "System monitor (btop)" })
+bind(mainMod .. " + SHIFT + F", hl.dsp.exec_cmd("strata"), { description = "File manager (Strata)" })
+bind(mainMod .. " + C",         hl.dsp.exec_cmd("omni-shell-ipc control toggle"), { description = "Control center" })
 -- logind ignores the key only while power-key-inhibit.service runs
-hl.bind("XF86PowerOff",           hl.dsp.exec_cmd("omni-shell-ipc control toggle"))
-hl.bind(mainMod .. " + comma",     hl.dsp.exec_cmd("omni-shell-ipc control clearNotifications"))
-hl.bind(mainMod .. " + CTRL + V",  hl.dsp.exec_cmd(bin .. "clipboard-pick"))
-hl.bind(mainMod .. " + P",         hl.dsp.exec_cmd(bin .. "screenshot region"))
-hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd(bin .. "screenshot window"))
-hl.bind(mainMod .. " + S",         hl.dsp.exec_cmd(bin .. "present stage")) -- focused window → projector
-hl.bind(mainMod .. " + M",         hl.dsp.exec_cmd(bin .. "present mirror"))
-hl.bind(mainMod .. " + G",         hl.dsp.exec_cmd(bin .. "english check")) -- not E: SHIFT+E is uwsm stop
-hl.bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd(bin .. "english live"))
-hl.bind(mainMod .. " + T",         hl.dsp.exec_cmd(bin .. "english translate"))
+bind("XF86PowerOff",           hl.dsp.exec_cmd("omni-shell-ipc control toggle"), { description = "Control center" })
+bind(mainMod .. " + comma",     hl.dsp.exec_cmd("omni-shell-ipc control clearNotifications"), { description = "Clear notifications" })
+bind(mainMod .. " + CTRL + V",  hl.dsp.exec_cmd(bin .. "clipboard-pick"), { description = "Clipboard history" })
+bind(mainMod .. " + P",         hl.dsp.exec_cmd(bin .. "screenshot region"), { description = "Screenshot: region" })
+bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd(bin .. "screenshot window"), { description = "Screenshot: window" })
+bind(mainMod .. " + S",         hl.dsp.exec_cmd(bin .. "present stage"), { description = "Present: stage the focused window" }) -- focused window → projector
+bind(mainMod .. " + M",         hl.dsp.exec_cmd(bin .. "present mirror"), { description = "Present: mirror the laptop screen" })
+bind(mainMod .. " + G",         hl.dsp.exec_cmd(bin .. "english check"), { description = "English: check clipboard" }) -- not E: SHIFT+E is uwsm stop
+bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd(bin .. "english live"), { description = "English: live check" })
+bind(mainMod .. " + T",         hl.dsp.exec_cmd(bin .. "english translate"), { description = "English: translate clipboard" })
+bind(mainMod .. " + slash",     hl.dsp.exec_cmd(bin .. "keybinds"), { description = "Shortcut finder" })
 
 hl.window_rule({
     name   = "english",
@@ -75,23 +83,23 @@ hl.window_rule({
 })
 
 for i = 1, 9 do
-    hl.bind(mainMod .. " + " .. i,         hl.dsp.focus({ workspace = i }))
-    hl.bind(mainMod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }))
+    bind(mainMod .. " + " .. i,         hl.dsp.focus({ workspace = i }), { description = "Workspace " .. i })
+    bind(mainMod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }), { description = "Move window to workspace " .. i })
 end
 
 for _, dir in ipairs({ "left", "right", "up", "down" }) do
-    hl.bind(mainMod .. " + " .. dir,         hl.dsp.focus({ direction = dir }))
-    hl.bind(mainMod .. " + SHIFT + " .. dir, hl.dsp.window.move({ direction = dir }))
+    bind(mainMod .. " + " .. dir,         hl.dsp.focus({ direction = dir }), { description = "Focus " .. dir })
+    bind(mainMod .. " + SHIFT + " .. dir, hl.dsp.window.move({ direction = dir }), { description = "Move window " .. dir })
 end
 
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true, description = "Drag window" })
+bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Resize window" })
 
-hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(bin .. "brightness-step up"),   { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(bin .. "brightness-step down"), { locked = true, repeating = true })
-hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
-hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true })
+bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(bin .. "brightness-step up"),   { locked = true, repeating = true, description = "Brightness up" })
+bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(bin .. "brightness-step down"), { locked = true, repeating = true, description = "Brightness down" })
+bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true, description = "Volume up" })
+bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true, description = "Volume down" })
+bind("XF86AudioMute",         hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, description = "Mute" })
 
 -- hypridle, udiskie, kanata, drata-agent and seadrive are systemd user units
 hl.on("hyprland.start", function()
