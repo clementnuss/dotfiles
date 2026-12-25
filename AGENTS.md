@@ -87,8 +87,8 @@ USB carries before wiping real hardware.
 - `/etc/modules-load.d/i2c-dev.conf` — **installed** ✓
 - kanata udev rule + uinput module-load — **installed** ✓
 - `/etc/modules-load.d/tun.conf` (pasta/podman networking) — **installed** ✓
-- battery charge limit 70% (`cros_charge_control` modprobe option + udev rule;
-  firmware limit stays at 100%) — **installed** ✓ (active since the 2026-11-21 reboot)
+- battery charge limit 70%: **EC firmware** (`framework_tool --charge-limit`), no
+  `/etc` file; the `cros_charge_control` route lost to the EC's own limit (2026-12-23)
 - `/etc/nftables.conf` firewall — **installed** ✓
 - zram swap (half of RAM, zstd) + zswap off + zram sysctls — **installed** ✓
 - `/etc/pam.d/sudo` fingerprint (lid-gated) — **installed** ✓ (finger enrolled 2026-12-23)

@@ -123,6 +123,7 @@ packages:
       - jq
       - lazygit
       - neovim
+      - powertop
       - python-pypdf
       - rbw
       - rclone

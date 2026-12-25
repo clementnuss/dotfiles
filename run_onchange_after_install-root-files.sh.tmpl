@@ -10,8 +10,6 @@
   "etc/udev/rules.d/99-input.rules"
   "etc/udev/rules.d/99-razer-kiyo.rules"
   "etc/udev/rules.d/70-dali-usb.rules"
-  "etc/udev/rules.d/99-battery-charge-limit.rules"
-  "etc/modprobe.d/cros-charge-control.conf"
   "etc/NetworkManager/conf.d/rc-manager.conf"
   "etc/security/faillock.conf"
   "etc/sudoers.d/timeout"
@@ -80,10 +78,6 @@ if has '^etc/modules-load.d/'; then
     done
 fi
 has '^etc/udev/rules.d/' && { sudo udevadm control --reload && sudo udevadm trigger; }
-# re-probe so the bind event fires the charge-limit rule (udevadm trigger only sends change)
-if has 'cros-charge-control.conf$\|battery-charge-limit.rules$'; then
-    sudo modprobe -r cros_charge_control && sudo modprobe cros_charge_control
-fi
 has '^etc/nftables.conf$' && sudo nft -f /etc/nftables.conf
 # openresolv refuses to touch a resolv.conf it didn't sign (NM's) until -u rewrites it
 has '^etc/NetworkManager/' && { sudo resolvconf -u && sudo systemctl reload NetworkManager; }
