@@ -1,6 +1,8 @@
 #!/bin/sh
-# hypridle 10min: docked -> screen off unlocked, portable -> lock
-if hyprctl monitors | grep -qE '^Monitor (DP|HDMI)-'; then
+# hypridle 10min: battery -> suspend (before_sleep_cmd locks), docked -> screen off unlocked, else lock
+if ! systemd-ac-power; then
+    systemctl suspend
+elif hyprctl monitors | grep -qE '^Monitor (DP|HDMI)-'; then
     hyprctl dispatch 'hl.dsp.dpms({action = "off"})'
 else
     loginctl lock-session
